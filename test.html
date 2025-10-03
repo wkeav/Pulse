@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>React-Flask Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .card {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 5px;
+        }
+        .button:hover {
+            background-color: #0056b3;
+        }
+        .button:disabled {
+            background-color: #6c757d;
+            cursor: not-allowed;
+        }
+        .input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 16px;
+            margin: 5px 0;
+        }
+        .response {
+            background-color: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 4px;
+            padding: 15px;
+            margin: 10px 0;
+            white-space: pre-wrap;
+            font-family: monospace;
+        }
+        .error {
+            background-color: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+        .success {
+            background-color: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+    </style>
+</head>
+<body>
+    <h1>React-Flask App Test</h1>
+    <p>This is a simple HTML test page to verify your Flask backend is working.</p>
+    
+    <div class="card">
+        <h2>Test Hello Endpoint</h2>
+        <p>Click the button below to test the GET /api/hello endpoint:</p>
+        <button class="button" onclick="testHello()">Test Hello</button>
+    </div>
+
+    <div class="card">
+        <h2>Test Echo Endpoint</h2>
+        <p>Enter a message and click the button to test the POST /api/echo endpoint:</p>
+        <input type="text" class="input" id="messageInput" placeholder="Enter your message here..." value="Hello from HTML!">
+        <button class="button" onclick="testEcho()">Test Echo</button>
+    </div>
+
+    <div id="response"></div>
+
+    <div class="card">
+        <h2>Instructions</h2>
+        <ol>
+            <li>Make sure your Flask backend is running: <code>cd react-flask && python app.py</code></li>
+            <li>Open this HTML file in your browser</li>
+            <li>Click the test buttons to verify the Flask API is working</li>
+            <li>If you see responses, your Flask backend is working correctly!</li>
+        </ol>
+    </div>
+
+    <script>
+        async function testHello() {
+            const responseDiv = document.getElementById('response');
+            responseDiv.innerHTML = '<div class="response">Loading...</div>';
+            
+            try {
+                const response = await fetch('http://127.0.0.1:5000/api/hello');
+                const data = await response.json();
+                responseDiv.innerHTML = `<div class="response success">${JSON.stringify(data, null, 2)}</div>`;
+            } catch (error) {
+                responseDiv.innerHTML = `<div class="response error">Error: ${error.message}</div>`;
+            }
+        }
+
+        async function testEcho() {
+            const message = document.getElementById('messageInput').value;
+            const responseDiv = document.getElementById('response');
+            
+            if (!message.trim()) {
+                responseDiv.innerHTML = '<div class="response error">Please enter a message to echo</div>';
+                return;
+            }
+            
+            responseDiv.innerHTML = '<div class="response">Loading...</div>';
+            
+            try {
+                const response = await fetch('http://127.0.0.1:5000/api/echo', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ message })
+                });
+                const data = await response.json();
+                responseDiv.innerHTML = `<div class="response success">${JSON.stringify(data, null, 2)}</div>`;
+            } catch (error) {
+                responseDiv.innerHTML = `<div class="response error">Error: ${error.message}</div>`;
+            }
+        }
+    </script>
+</body>
+</html>
