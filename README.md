@@ -252,3 +252,9 @@ Streams AI responses for health policy and research questions.
 - **News**: NewsAPI for real-time health news
 - **Maps**: Leaflet.js for interactive mapping
 - **Styling**: CSS with responsive design and animations
+
+## License
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+
+## Authors
+- **Astra** - [wkeav](https://github.com/wkeav)
