@@ -856,8 +856,8 @@ export default function Calendar() {
       <header style={headerStyles}>
         <div style={flexBetweenStyles}>
           <div>
-            <h1 style={titleStyles}>TechCorp Solutions</h1>
-            <p style={subtitleStyles}>Employee Calendar System</p>
+            {/* <h1 style={titleStyles}>TechCorp Solutions</h1>
+            <p style={subtitleStyles}>Employee Calendar System</p> */}
           </div>
           <div style={flexCenterStyles}>
             <Users style={{ color: 'var(--muted-foreground)' }} />

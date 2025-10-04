@@ -25,7 +25,7 @@ BASE_URL = "https://newsapi.org/v2/everything"
 def get_health_news(state, county=None):
     """Fetch heart health news filtered by state/county keywords."""
 
-    query = "heart AND (health OR healthcare OR medical OR patient OR wellness OR public health OR hospital OR clinic)"
+    query = "(\"heart health\" OR \"cardiovascular health\" OR cholesterol) AND (health OR healthcare OR medical OR wellness OR hospital OR clinic)"
     query += " AND (policy OR regulation OR law OR guideline OR program OR initiative OR insurance OR medicare OR medicaid OR coverage)"
 
     if county:
