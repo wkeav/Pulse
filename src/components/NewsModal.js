@@ -26,7 +26,7 @@ function NewsModal({ visible, onClose, articles }) {
                     {article.title}
                   </a>
                   <div className="article-meta">
-                    <span>{article.source}</span> |{" "}
+                    <span>{article.source?.name || article.source}</span> |{" "}
                     <span>{new Date(article.publishedAt).toLocaleDateString()}</span>
                   </div>
                 </li>
