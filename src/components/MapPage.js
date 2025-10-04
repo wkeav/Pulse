@@ -63,7 +63,7 @@ function MapPage() {
     <div style={{ height: "100vh", width: "100%" }}>
       <MapContainer
         center={[37.8, -96]}
-        zoom={4}
+        zoom={5}
         style={{ height: "100%", width: "100%" }}
       >
         <TileLayer
