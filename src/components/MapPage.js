@@ -61,7 +61,7 @@ function MapPage() {
     window.addEventListener('resize', checkMobile);
 
      // Fetch food desert data
-    fetch("http://localhost:5000/api/food-desert")
+    fetch("http://127.0.0.1:5000/api/food-desert")
       .then(async res => await res.json())  
       .then(data => {
         setFoodDesertData(data.food_desert_severity);
