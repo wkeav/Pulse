@@ -165,18 +165,6 @@ httpx
 
 ## 🔌 API Endpoints
 
-### Health Check Endpoints
-
-#### GET /api/hello
-Returns a simple hello message for testing connectivity.
-
-**Response:**
-```json
-{
-  "message": "Hello from Flask!"
-}
-```
-
 ### News Endpoints
 
 #### POST /api/county-news
@@ -226,7 +214,6 @@ Streams AI responses for health policy and research questions.
 
 ### 1. Interactive Map
 - Click on **state circles** (blue) to view state-level health news
-- Click on **county circles** (green) to view county-specific health news
 - News articles will open in a modal with clickable links
 
 ### 2. AI Chat Assistant
@@ -234,15 +221,12 @@ Streams AI responses for health policy and research questions.
 - Ask questions about:
   - Health policy developments
   - Medical research findings
-  - Funding opportunities
-  - Grant application processes
-- Responses stream in real-time with proper markdown formatting
 
 ### 3. Navigation
 - Use the navigation bar to switch between pages:
-  - **Home**: Landing page with project overview
-  - **Calendar**: Events and scheduling (placeholder)
-  - **Map**: Interactive map with chat (main feature)
+  - **Home**: Landing page with key metrics
+  - **Calendar**: Events and scheduling 
+  - **Map**: Interactive map with chat 
 
 ## 🔧 Development
 
@@ -263,6 +247,7 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 - **Abigail** - [abigailzheng](https://github.com/abigailzheng)
 - **Mary** - [panda41983](https://github.com/panda41983)
 - **Shannon** - [shannon-jliu](https://github.com/shannon-jliu)
+- **Kevin** - [kqwang123](https://github.com/kqwang123)
   
 
 ---
