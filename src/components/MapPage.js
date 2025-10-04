@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import { MapContainer, TileLayer, Circle, Tooltip } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import NewsModal from "./NewsModal";
@@ -44,9 +44,55 @@ function MapPage() {
   const [modalVisible, setModalVisible] = useState(false);
   const [modalArticles, setModalArticles] = useState([]);
   const [selectedState, setSelectedState] = useState(null);
+  const [isMobile, setIsMobile] = useState(false);
+  const [mapWidth, setMapWidth] = useState(60); // percentage
+  const [isResizing, setIsResizing] = useState(false);
+  const containerRef = useRef(null);
+
+  // Check for mobile screen size
+  useEffect(() => {
+    const checkMobile = () => {
+      setIsMobile(window.innerWidth < 768);
+    };
+    
+    checkMobile();
+    window.addEventListener('resize', checkMobile);
+    
+    return () => window.removeEventListener('resize', checkMobile);
+  }, []);
+
+  // Handle resize functionality
+  useEffect(() => {
+    const handleMouseMove = (e) => {
+      if (!isResizing || !containerRef.current) return;
+      
+      const containerRect = containerRef.current.getBoundingClientRect();
+      const newMapWidth = ((e.clientX - containerRect.left) / containerRect.width) * 100;
+      
+      // Constrain between 30% and 80%
+      const constrainedWidth = Math.min(Math.max(newMapWidth, 30), 80);
+      setMapWidth(constrainedWidth);
+    };
+
+    const handleMouseUp = () => {
+      setIsResizing(false);
+    };
+
+    if (isResizing) {
+      document.addEventListener('mousemove', handleMouseMove);
+      document.addEventListener('mouseup', handleMouseUp);
+      document.body.style.cursor = 'col-resize';
+    }
+
+    return () => {
+      document.removeEventListener('mousemove', handleMouseMove);
+      document.removeEventListener('mouseup', handleMouseUp);
+      document.body.style.cursor = 'default';
+    };
+  }, [isResizing]);
 
   const fetchNews = (state, county = null) => {
-    fetch("http://localhost:3000/api/county-news", {
+    fetch("http://localhost:5000/api/county-news", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ state, county }),
@@ -62,9 +108,23 @@ function MapPage() {
   };
 
   return (
-    <div style={{ height: "100vh", width: "100%", display: "flex", flexDirection: "column" }}>
+    <div 
+      ref={containerRef}
+      style={{ 
+        height: "100vh", 
+        width: "100%", 
+        display: "flex", 
+        flexDirection: isMobile ? "column" : "row",
+        overflow: "hidden"
+      }}
+    >
       {/* Map Section */}
-      <div style={{ flex: "1", minHeight: "60%" }}>
+      <div style={{ 
+        width: isMobile ? "100%" : `${mapWidth}%`,
+        height: isMobile ? "60%" : "100%",
+        position: "relative",
+        transition: isResizing ? "none" : "width 0.2s ease"
+      }}>
         <MapContainer
           center={[37.8, -96]}
           zoom={4}
@@ -114,16 +174,49 @@ function MapPage() {
         </MapContainer>
       </div>
 
+      {/* Resize Handle (Desktop only) */}
+      {!isMobile && (
+        <div
+          style={{
+            width: "4px",
+            height: "100%",
+            background: "#64748b",
+            cursor: "col-resize",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            position: "relative",
+            transition: "background 0.2s ease"
+          }}
+          onMouseDown={() => setIsResizing(true)}
+          onMouseEnter={(e) => {
+            e.target.style.background = "#475569";
+          }}
+          onMouseLeave={(e) => {
+            e.target.style.background = "#64748b";
+          }}
+        >
+          <div style={{
+            width: "2px",
+            height: "40px",
+            background: "rgba(255,255,255,0.5)",
+            borderRadius: "1px"
+          }} />
+        </div>
+      )}
+
       {/* Chat Section */}
       <div style={{ 
-        height: "40%", 
-        minHeight: "200px", 
-        borderTop: "3px solid #64748b",
+        width: isMobile ? "100%" : `${100 - mapWidth}%`,
+        height: isMobile ? "40%" : "100%",
+        borderTop: isMobile ? "3px solid #64748b" : "none",
+        borderLeft: !isMobile ? "3px solid #64748b" : "none",
         background: "linear-gradient(135deg, #64748b 0%, #475569 100%)",
         padding: "20px",
         display: "flex",
         flexDirection: "column",
-        boxShadow: "0 -4px 12px rgba(100, 116, 139, 0.2)"
+        boxShadow: isMobile ? "0 -4px 12px rgba(100, 116, 139, 0.2)" : "-4px 0 12px rgba(100, 116, 139, 0.2)",
+        transition: isResizing ? "none" : "width 0.2s ease"
       }}>
         <div style={{ 
           display: "flex", 
@@ -141,7 +234,7 @@ function MapPage() {
           <h3 style={{ 
             margin: "0", 
             color: "#ffffff", 
-            fontSize: "20px",
+            fontSize: isMobile ? "18px" : "20px",
             fontWeight: "600",
             textShadow: "0 2px 4px rgba(0, 0, 0, 0.5)"
           }}>

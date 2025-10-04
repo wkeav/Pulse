@@ -37,6 +37,70 @@
   }
 }
 
+/* Responsive Layout Styles */
+@media (max-width: 767px) {
+  .map-page-container {
+    flex-direction: column !important;
+  }
+  
+  .map-section {
+    height: 60% !important;
+    width: 100% !important;
+  }
+  
+  .chat-section {
+    height: 40% !important;
+    width: 100% !important;
+    border-top: 3px solid #64748b !important;
+    border-left: none !important;
+  }
+  
+  .chat-header h3 {
+    font-size: 18px !important;
+  }
+}
+
+/* Desktop Layout */
+@media (min-width: 768px) {
+  .map-page-container {
+    flex-direction: row !important;
+  }
+  
+  .map-section {
+    height: 100% !important;
+  }
+  
+  .chat-section {
+    height: 100% !important;
+    border-left: 3px solid #64748b !important;
+    border-top: none !important;
+  }
+}
+
+/* Resize Handle Styles */
+.resize-handle {
+  width: 4px;
+  height: 100%;
+  background: #64748b;
+  cursor: col-resize;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  transition: background 0.2s ease;
+}
+
+.resize-handle:hover {
+  background: #475569;
+}
+
+.resize-handle-indicator {
+  width: 2px;
+  height: 40px;
+  background: rgba(255,255,255,0.5);
+  border-radius: 1px;
+}
+
 /* Chat Component Styles for MapPage */
 .chat-container {
   height: 100%;
