@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from "react";
-import { MapContainer, TileLayer, Circle, Tooltip } from "react-leaflet";
+import { MapContainer, TileLayer, Circle, Tooltip, GeoJSON } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import NewsModal from "./NewsModal";
 import ChatComponent from "./ChatComponent";
@@ -46,6 +46,8 @@ function MapPage() {
   const [selectedState, setSelectedState] = useState(null);
   const [isMobile, setIsMobile] = useState(false);
   const [mapWidth, setMapWidth] = useState(60); // percentage
+  const [foodDesertData, setFoodDesertData] = useState(null);
+  const [countiesData, setCountiesData] = useState([]);
   const [isResizing, setIsResizing] = useState(false);
   const containerRef = useRef(null);
 
@@ -57,6 +59,13 @@ function MapPage() {
     
     checkMobile();
     window.addEventListener('resize', checkMobile);
+
+     // Fetch food desert data
+    fetch("http://localhost:5000/api/food-desert")
+      .then(async res => await res.json())  
+      .then(data => {
+        setFoodDesertData(data.food_desert_severity);
+      });
     
     return () => window.removeEventListener('resize', checkMobile);
   }, []);
@@ -90,6 +99,35 @@ function MapPage() {
       document.body.style.cursor = 'default';
     };
   }, [isResizing]);
+
+  useEffect(() => {
+    if (foodDesertData && Array.isArray(foodDesertData)) {
+      // Build a batch query for census tracts based on foodDesert GEOIDs
+      const geoids = foodDesertData.map(fd => fd.CensusTract).filter(Boolean);
+      const batchSize = 1000;
+      const allTractFeatures = [];
+      let batchesFetched = 0;
+
+      for (let i = 0; i < geoids.length; i += batchSize) {
+        const batchGeoids = geoids.slice(i, i + batchSize);
+        const whereClause = `GEOID IN ('${batchGeoids.join("','")}')`;
+        const url = `https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/Tracts_Blocks/MapServer/10/query?where=${encodeURIComponent(whereClause)}&outFields=*&f=geojson`;
+
+        fetch(url)
+          .then(res => res.json())
+          .then(data => {
+        if (data.features) {
+          allTractFeatures.push(...data.features);
+        }
+        batchesFetched++;
+        if (batchesFetched === Math.ceil(geoids.length / batchSize)) {
+          setCountiesData(allTractFeatures);
+        }
+          })
+          .catch(err => console.error("Error fetching census tract data:", err));
+      }
+    }
+  }, [foodDesertData]);
 
   const fetchNews = async (state, county = null) => {
     const urls = ["http://localhost:5000/api/county-news", "http://127.0.0.1:5000/api/county-news", "http://localhost:3000/api/county-news"];
@@ -162,6 +200,19 @@ function MapPage() {
             >
               <Tooltip>{state.name}</Tooltip>
             </Circle>
+          ))}
+
+          {countiesData.map((feature, idx) => (
+                <GeoJSON
+                  key={idx}
+                  data={feature}
+                  style={{
+                  color: "red",
+                  weight: 2,
+                  fillColor: "orange",
+                  fillOpacity: 0.3,
+                  }}
+                />
           ))}
 
           {selectedState &&
