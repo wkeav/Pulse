@@ -111,11 +111,11 @@ const SelectTrigger = ({ children, className = '', isOpen, ...props }) => {
   );
 };
 
-const SelectValue = ({ placeholder, value, employees, ...props }) => {
-  const selectedEmployee = employees?.find(emp => emp.id === value);
+const SelectValue = ({ placeholder, value, buses, ...props }) => {
+  const selectedBus = buses?.find(bus => bus.id === value);
   return (
     <span {...props}>
-      {selectedEmployee ? selectedEmployee.name : placeholder}
+      {selectedBus ? selectedBus.name : placeholder}
     </span>
   );
 };
@@ -267,15 +267,12 @@ const Moon = ({ className = '', ...props }) => (
   </svg>
 );
 
-// Mock employee data with colors
-const employees = [
-  { id: 'all', name: 'All Employees', color: '' },
-  { id: 'marcus', name: 'Marcus Chen', color: 'bg-blue-500' },
-  { id: 'sophia', name: 'Sophia Rodriguez', color: 'bg-green-500' },
-  { id: 'david', name: 'David Thompson', color: 'bg-purple-500' },
-  { id: 'elena', name: 'Elena Petrov', color: 'bg-orange-500' },
-  { id: 'james', name: 'James Wilson', color: 'bg-red-500' },
-  { id: 'luna', name: 'Luna Martinez', color: 'bg-pink-500' },
+// Mock bus data with colors
+const buses = [
+  { id: 'all', name: 'All Buses', color: '' },
+  { id: 'Bus A', name: 'Bus A', color: 'bg-blue-500' },
+  { id: 'Bus B', name: 'Bus B', color: 'bg-green-500' },
+  { id: 'No Bus', name: 'No Bus', color: 'bg-gray-500' },
 ];
 
 const mockEvents = [
@@ -441,7 +438,7 @@ export const getCurrentMonthMetrics = (events) => {
 
 export default function Calendar() {
   const [currentDate, setCurrentDate] = useState(new Date()); // Current date
-  const [selectedEmployee, setSelectedEmployee] = useState('all');
+  const [selectedBus, setSelectedBus] = useState('all');
   const [isDarkMode, setIsDarkMode] = useState(false);
   const [hoveredDay, setHoveredDay] = useState(null);
 
@@ -477,16 +474,16 @@ export default function Calendar() {
 
   const getEventsForDate = (dateStr) => {
     return events.filter(event => {
-      if (selectedEmployee === 'all') {
+      if (selectedBus === 'all') {
         return event.date === dateStr;
       }
-      return event.date === dateStr && event.employee === selectedEmployee;
+      return event.date === dateStr && event.bus === selectedBus;
     });
   };
 
-  const getEmployeeColor = (employeeId) => {
-    const employee = employees.find(emp => emp.id === employeeId);
-    return employee?.color || 'bg-gray-500';
+  const getBusColor = (busId) => {
+    const bus = buses.find(b => b.id === busId);
+    return bus?.color || 'bg-gray-500';
   };
 
   const prevMonth = () => {
@@ -921,28 +918,25 @@ export default function Calendar() {
           </div>
           <div style={flexCenterStyles}>
             <Users style={{ color: 'var(--muted-foreground)' }} />
-            <Select value={selectedEmployee} onValueChange={setSelectedEmployee}>
+            <Select value={selectedBus} onValueChange={setSelectedBus}>
               <SelectTrigger style={{ width: '16rem' }}>
-                <SelectValue placeholder="Select employee" value={selectedEmployee} employees={employees} />
+                <SelectValue placeholder="Select bus" value={selectedBus} buses={buses} />
               </SelectTrigger>
               <SelectContent>
-                {employees.map((employee) => (
-                  <SelectItem key={employee.id} value={employee.id}>
+                {buses.map((bus) => (
+                  <SelectItem key={bus.id} value={bus.id}>
                     <div style={flexCenterStyles}>
-                      {employee.color && (
+                      {bus.color && (
                         <div style={{
                           width: '0.75rem',
                           height: '0.75rem',
                           borderRadius: '50%',
-                          backgroundColor: employee.color.includes('blue') ? '#3b82f6' :
-                                          employee.color.includes('green') ? '#10b981' :
-                                          employee.color.includes('purple') ? '#8b5cf6' :
-                                          employee.color.includes('orange') ? '#f59e0b' :
-                                          employee.color.includes('red') ? '#ef4444' :
-                                          employee.color.includes('pink') ? '#ec4899' : '#6b7280'
+                          backgroundColor: bus.color.includes('blue') ? '#3b82f6' :
+                                          bus.color.includes('green') ? '#10b981' :
+                                          bus.color.includes('gray') ? '#6b7280' : '#6b7280'
                         }} />
                       )}
-                      {employee.name}
+                      {bus.name}
                     </div>
                   </SelectItem>
                 ))}
@@ -1012,7 +1006,7 @@ export default function Calendar() {
           </div>
 
           {/* Legend */}
-          {selectedEmployee === 'all' && (
+          {selectedBus === 'all' && (
             <div style={{
               marginBottom: '1.5rem',
               padding: '1rem',
@@ -1024,29 +1018,26 @@ export default function Calendar() {
                 fontSize: '1rem',
                 fontWeight: 'var(--font-weight-medium)',
                 color: '#1f2937'
-              }}>Employee Color Legend</h3>
+              }}>Bus Color Legend</h3>
               <div style={{
                 display: 'flex',
                 flexWrap: 'wrap',
                 gap: '1rem'
               }}>
-                {employees.slice(1).map((employee) => (
-                  <div key={employee.id} style={flexCenterStyles}>
+                {buses.slice(1).map((bus) => (
+                  <div key={bus.id} style={flexCenterStyles}>
                     <div style={{
                       width: '0.75rem',
                       height: '0.75rem',
                       borderRadius: '50%',
-                      backgroundColor: employee.color.includes('blue') ? '#3b82f6' :
-                                      employee.color.includes('green') ? '#10b981' :
-                                      employee.color.includes('purple') ? '#8b5cf6' :
-                                      employee.color.includes('orange') ? '#f59e0b' :
-                                      employee.color.includes('red') ? '#ef4444' :
-                                      employee.color.includes('pink') ? '#ec4899' : '#6b7280'
+                      backgroundColor: bus.color.includes('blue') ? '#3b82f6' :
+                                      bus.color.includes('green') ? '#10b981' :
+                                      bus.color.includes('gray') ? '#6b7280' : '#6b7280'
                     }} />
                     <span style={{
                       fontSize: '0.875rem',
                       color: '#1f2937'
-                    }}>{employee.name}</span>
+                    }}>{bus.name}</span>
                   </div>
                 ))}
               </div>
@@ -1148,12 +1139,9 @@ export default function Calendar() {
                             padding: '0.25rem',
                             borderRadius: 'var(--radius-sm)',
                             color: 'white',
-                            backgroundColor: event.employee === 'marcus' ? '#3b82f6' :
-                                          event.employee === 'sophia' ? '#10b981' :
-                                          event.employee === 'david' ? '#8b5cf6' :
-                                          event.employee === 'elena' ? '#f59e0b' :
-                                          event.employee === 'james' ? '#ef4444' :
-                                          event.employee === 'luna' ? '#ec4899' : '#6b7280',
+                            backgroundColor: event.bus === 'Bus A' ? '#3b82f6' :
+                                          event.bus === 'Bus B' ? '#10b981' :
+                                          event.bus === 'No Bus' ? '#6b7280' : '#6b7280',
                             overflow: 'hidden',
                             textOverflow: 'ellipsis',
                             whiteSpace: 'nowrap',
