@@ -82,7 +82,7 @@ const Select = ({ children, value, onValueChange, ...props }) => {
   );
 };
 
-// Open/close the dropdown of employees 
+// Open/close the dropdown of buses 
 const SelectTrigger = ({ children, className = '', isOpen, ...props }) => {
   const styles = {
     padding: '0.5rem 1rem',
@@ -111,11 +111,11 @@ const SelectTrigger = ({ children, className = '', isOpen, ...props }) => {
   );
 };
 
-const SelectValue = ({ placeholder, value, employees, ...props }) => {
-  const selectedEmployee = employees?.find(emp => emp.id === value);
+const SelectValue = ({ placeholder, value, buses, ...props }) => {
+  const selectedBus = buses?.find(bus => bus.id === value);
   return (
     <span {...props}>
-      {selectedEmployee ? selectedEmployee.name : placeholder}
+      {selectedBus ? selectedBus.name : placeholder}
     </span>
   );
 };
@@ -278,6 +278,14 @@ const employees = [
   { id: 'luna', name: 'Luna Martinez', color: 'bg-pink-500' },
 ];
 
+// Mock bus data with colors
+const buses = [
+  { id: 'all', name: 'All Buses', color: '' },
+  { id: 'Bus A', name: 'Bus A', color: 'bg-blue-500' },
+  { id: 'Bus B', name: 'Bus B', color: 'bg-green-500' },
+  { id: 'No Bus', name: 'No Bus', color: 'bg-gray-500' },
+];
+
 const mockEvents = [
   { 
     id: 1,
@@ -286,7 +294,8 @@ const mockEvents = [
     title: 'Community Outreach Meeting', 
     time: '9:00 AM',
     bus: 'Bus A',
-    location: 'Downtown Community Center'
+    location: 'Downtown Community Center',
+    screenings: '3'
   },
   { 
     id: 2,
@@ -295,7 +304,8 @@ const mockEvents = [
     title: 'Fundraising Event Setup', 
     time: '2:00 PM',
     bus: 'Bus B',
-    location: 'City Park Pavilion'
+    location: 'City Park Pavilion',
+    screenings: '2'
   },
   { 
     id: 3,
@@ -304,7 +314,8 @@ const mockEvents = [
     title: 'Volunteer Training Session', 
     time: '10:00 AM',
     bus: 'Bus A',
-    location: 'Black Heart Association HQ'
+    location: 'Black Heart Association HQ',
+    screenings: '1'
   },
   { 
     id: 4,
@@ -313,7 +324,8 @@ const mockEvents = [
     title: 'Food Distribution', 
     time: '3:00 PM',
     bus: 'Bus B',
-    location: 'Westside Food Bank'
+    location: 'Westside Food Bank',
+    screenings: '4'
   },
   { 
     id: 5,
@@ -322,7 +334,8 @@ const mockEvents = [
     title: 'Board Meeting', 
     time: '11:00 AM',
     bus: 'No Bus',
-    location: 'Black Heart Association HQ'
+    location: 'Black Heart Association HQ',
+    screenings: '1'
   },
   { 
     id: 6,
@@ -331,7 +344,8 @@ const mockEvents = [
     title: 'Youth Program Workshop', 
     time: '1:00 PM',
     bus: 'Bus A',
-    location: 'Eastside Community Center'
+    location: 'Eastside Community Center',
+    screenings: '2'
   },
   { 
     id: 7,
@@ -340,7 +354,8 @@ const mockEvents = [
     title: 'Emergency Response Training', 
     time: '4:00 PM',
     bus: 'Bus B',
-    location: 'Fire Station #3'
+    location: 'Fire Station #3',
+    screenings: '3'
   },
   { 
     id: 8,
@@ -349,7 +364,8 @@ const mockEvents = [
     title: 'Donor Appreciation Event', 
     time: '9:30 AM',
     bus: 'Bus A',
-    location: 'Grand Hotel Ballroom'
+    location: 'Grand Hotel Ballroom',
+    screenings: '1'
   },
   { 
     id: 9,
@@ -358,7 +374,8 @@ const mockEvents = [
     title: 'Homeless Shelter Visit', 
     time: '2:30 PM',
     bus: 'Bus B',
-    location: 'Hope Shelter'
+    location: 'Hope Shelter',
+    screenings: '2'
   },
   { 
     id: 10,
@@ -367,7 +384,8 @@ const mockEvents = [
     title: 'Senior Care Program', 
     time: '10:30 AM',
     bus: 'Bus A',
-    location: 'Golden Years Retirement Home'
+    location: 'Golden Years Retirement Home',
+    screenings: '3'
   },
   { 
     id: 11,
@@ -376,7 +394,8 @@ const mockEvents = [
     title: 'Medical Mission Planning', 
     time: '3:30 PM',
     bus: 'No Bus',
-    location: 'Black Heart Association HQ'
+    location: 'Black Heart Association HQ',
+    screenings: '1'
   },
   { 
     id: 12,
@@ -385,15 +404,93 @@ const mockEvents = [
     title: 'Community Health Fair', 
     time: '11:30 AM',
     bus: 'Bus B',
-    location: 'Central Plaza'
+    location: 'Central Plaza',
+    screenings: '5'
+  },
+  // October 2025 Events
+  { 
+    id: 13,
+    date: '2025-10-03', 
+    employee: 'marcus', 
+    title: 'Family Reunion', 
+    time: '2:00 PM',
+    bus: 'Bus A',
+    location: 'Houston',
+    screenings: '8'
+  },
+  { 
+    id: 14,
+    date: '2025-10-15', 
+    employee: 'sophia', 
+    title: 'Church Health Fair', 
+    time: '9:30 AM',
+    bus: 'Bus B',
+    location: 'Arlington',
+    screenings: '12'
+  },
+  { 
+    id: 15,
+    date: '2025-10-22', 
+    employee: 'david', 
+    title: 'Community Festival', 
+    time: '4:30 PM',
+    bus: 'Bus A',
+    location: 'Sugar Land',
+    screenings: '15'
+  },
+  { 
+    id: 16,
+    date: '2025-10-28', 
+    employee: 'elena', 
+    title: 'Corporate Event', 
+    time: '11:45 AM',
+    bus: 'Bus B',
+    location: 'Dallas',
+    screenings: '20'
   },
 ];
+
+// Utility functions for monthly impact calculations
+export const calculateMonthlyScreenings = (events, year, month) => {
+  const monthStr = String(month + 1).padStart(2, '0');
+  const yearMonth = `${year}-${monthStr}`;
+  
+  return events
+    .filter(event => event.date.startsWith(yearMonth))
+    .reduce((total, event) => total + parseInt(event.screenings || 0), 0);
+};
+
+export const calculateMonthlyCities = (events, year, month) => {
+  const monthStr = String(month + 1).padStart(2, '0');
+  const yearMonth = `${year}-${monthStr}`;
+  
+  const cities = events
+    .filter(event => event.date.startsWith(yearMonth))
+    .map(event => event.location)
+    .filter(city => city && city.trim() !== '');
+  
+  return [...new Set(cities)].length;
+};
+
+export const getCurrentMonthMetrics = (events) => {
+  const now = new Date();
+  const currentYear = now.getFullYear();
+  const currentMonth = now.getMonth();
+  
+  return {
+    totalScreenings: calculateMonthlyScreenings(events, currentYear, currentMonth),
+    citiesVisited: calculateMonthlyCities(events, currentYear, currentMonth),
+    year: currentYear,
+    month: currentMonth,
+    monthName: now.toLocaleString('default', { month: 'long' })
+  };
+};
 
 // Main function of calendar 
 
 export default function Calendar() {
   const [currentDate, setCurrentDate] = useState(new Date()); // Current date
-  const [selectedEmployee, setSelectedEmployee] = useState('all');
+  const [selectedBus, setSelectedBus] = useState('all');
   const [isDarkMode, setIsDarkMode] = useState(false);
   const [hoveredDay, setHoveredDay] = useState(null);
 
@@ -402,6 +499,10 @@ export default function Calendar() {
   const [selectedEvent, setSelectedEvent] = useState(null);
   const [showEventModal, setShowEventModal] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
+
+  // Calculate current month metrics (for testing - can be removed later)
+  const currentMetrics = getCurrentMonthMetrics(events);
+  console.log('Current Month Metrics:', currentMetrics);
 
 
 
@@ -425,16 +526,16 @@ export default function Calendar() {
 
   const getEventsForDate = (dateStr) => {
     return events.filter(event => {
-      if (selectedEmployee === 'all') {
+      if (selectedBus === 'all') {
         return event.date === dateStr;
       }
-      return event.date === dateStr && event.employee === selectedEmployee;
+      return event.date === dateStr && event.bus === selectedBus;
     });
   };
 
-  const getEmployeeColor = (employeeId) => {
-    const employee = employees.find(emp => emp.id === employeeId);
-    return employee?.color || 'bg-gray-500';
+  const getBusColor = (busId) => {
+    const bus = buses.find(b => b.id === busId);
+    return bus?.color || 'bg-gray-500';
   };
 
   const prevMonth = () => {
@@ -560,7 +661,8 @@ export default function Calendar() {
       employee: selectedEvent?.employee || 'marcus',
       time: selectedEvent?.time || '9:00 AM',
       bus: selectedEvent?.bus || 'Bus A',
-      location: selectedEvent?.location || ''
+      location: selectedEvent?.location || '',
+      screenings: selectedEvent?.screenings || ''
     });
 
 
@@ -586,7 +688,7 @@ export default function Calendar() {
 
     const handleSubmit = (e) => {
       e.preventDefault();
-      if (formData.title.trim() && formData.employee && formData.time && formData.bus && formData.location.trim()) {
+      if (formData.title.trim() && formData.employee && formData.time && formData.bus && formData.location.trim() && formData.screenings.trim()) {
         handleSaveEvent(formData);
       }
     };
@@ -767,7 +869,7 @@ export default function Calendar() {
               </select>
             </div>
 
-            <div style={{ marginBottom: '1.5rem' }}>
+            <div style={{ marginBottom: '1rem' }}>
               <label style={{
                 display: 'block',
                 marginBottom: '0.5rem',
@@ -775,7 +877,7 @@ export default function Calendar() {
                 fontWeight: 'var(--font-weight-medium)',
                 color: '#1f2937'
               }}>
-                Location *
+                City *
               </label>
               <input
                 type="text"
@@ -790,7 +892,36 @@ export default function Calendar() {
                   color: '#1f2937',
                   fontSize: 'var(--font-size)'
                 }}
-                placeholder="Enter location"
+                placeholder="Enter city"
+                required
+              />
+            </div>
+
+            <div style={{ marginBottom: '1.5rem' }}>
+              <label style={{
+                display: 'block',
+                marginBottom: '0.5rem',
+                fontSize: '0.875rem',
+                fontWeight: 'var(--font-weight-medium)',
+                color: '#1f2937'
+              }}>
+                Number of Screenings *
+              </label>
+              <input
+                type="number"
+                min="1"
+                value={formData.screenings}
+                onChange={(e) => handleInputChange('screenings', e.target.value)}
+                style={{
+                  width: '100%',
+                  padding: '0.75rem',
+                  border: '1px solid var(--border)',
+                  borderRadius: 'var(--radius)',
+                  backgroundColor: 'var(--background)',
+                  color: '#1f2937',
+                  fontSize: 'var(--font-size)'
+                }}
+                placeholder="Enter number of screenings"
                 required
               />
             </div>
@@ -839,28 +970,25 @@ export default function Calendar() {
           </div>
           <div style={flexCenterStyles}>
             <Users style={{ color: 'var(--muted-foreground)' }} />
-            <Select value={selectedEmployee} onValueChange={setSelectedEmployee}>
+            <Select value={selectedBus} onValueChange={setSelectedBus}>
               <SelectTrigger style={{ width: '16rem' }}>
-                <SelectValue placeholder="Select employee" value={selectedEmployee} employees={employees} />
+                <SelectValue placeholder="Select bus" value={selectedBus} buses={buses} />
               </SelectTrigger>
               <SelectContent>
-                {employees.map((employee) => (
-                  <SelectItem key={employee.id} value={employee.id}>
+                {buses.map((bus) => (
+                  <SelectItem key={bus.id} value={bus.id}>
                     <div style={flexCenterStyles}>
-                      {employee.color && (
+                      {bus.color && (
                         <div style={{
                           width: '0.75rem',
                           height: '0.75rem',
                           borderRadius: '50%',
-                          backgroundColor: employee.color.includes('blue') ? '#3b82f6' :
-                                          employee.color.includes('green') ? '#10b981' :
-                                          employee.color.includes('purple') ? '#8b5cf6' :
-                                          employee.color.includes('orange') ? '#f59e0b' :
-                                          employee.color.includes('red') ? '#ef4444' :
-                                          employee.color.includes('pink') ? '#ec4899' : '#6b7280'
+                          backgroundColor: bus.color.includes('blue') ? '#3b82f6' :
+                                          bus.color.includes('green') ? '#10b981' :
+                                          bus.color.includes('gray') ? '#6b7280' : '#6b7280'
                         }} />
                       )}
-                      {employee.name}
+                      {bus.name}
                     </div>
                   </SelectItem>
                 ))}
@@ -930,7 +1058,7 @@ export default function Calendar() {
           </div>
 
           {/* Legend */}
-          {selectedEmployee === 'all' && (
+          {selectedBus === 'all' && (
             <div style={{
               marginBottom: '1.5rem',
               padding: '1rem',
@@ -942,29 +1070,26 @@ export default function Calendar() {
                 fontSize: '1rem',
                 fontWeight: 'var(--font-weight-medium)',
                 color: '#1f2937'
-              }}>Employee Color Legend</h3>
+              }}>Bus Color Legend</h3>
               <div style={{
                 display: 'flex',
                 flexWrap: 'wrap',
                 gap: '1rem'
               }}>
-                {employees.slice(1).map((employee) => (
-                  <div key={employee.id} style={flexCenterStyles}>
+                {buses.slice(1).map((bus) => (
+                  <div key={bus.id} style={flexCenterStyles}>
                     <div style={{
                       width: '0.75rem',
                       height: '0.75rem',
                       borderRadius: '50%',
-                      backgroundColor: employee.color.includes('blue') ? '#3b82f6' :
-                                      employee.color.includes('green') ? '#10b981' :
-                                      employee.color.includes('purple') ? '#8b5cf6' :
-                                      employee.color.includes('orange') ? '#f59e0b' :
-                                      employee.color.includes('red') ? '#ef4444' :
-                                      employee.color.includes('pink') ? '#ec4899' : '#6b7280'
+                      backgroundColor: bus.color.includes('blue') ? '#3b82f6' :
+                                      bus.color.includes('green') ? '#10b981' :
+                                      bus.color.includes('gray') ? '#6b7280' : '#6b7280'
                     }} />
                     <span style={{
                       fontSize: '0.875rem',
                       color: '#1f2937'
-                    }}>{employee.name}</span>
+                    }}>{bus.name}</span>
                   </div>
                 ))}
               </div>
@@ -1066,18 +1191,15 @@ export default function Calendar() {
                             padding: '0.25rem',
                             borderRadius: 'var(--radius-sm)',
                             color: 'white',
-                            backgroundColor: event.employee === 'marcus' ? '#3b82f6' :
-                                          event.employee === 'sophia' ? '#10b981' :
-                                          event.employee === 'david' ? '#8b5cf6' :
-                                          event.employee === 'elena' ? '#f59e0b' :
-                                          event.employee === 'james' ? '#ef4444' :
-                                          event.employee === 'luna' ? '#ec4899' : '#6b7280',
+                            backgroundColor: event.bus === 'Bus A' ? '#3b82f6' :
+                                          event.bus === 'Bus B' ? '#10b981' :
+                                          event.bus === 'No Bus' ? '#6b7280' : '#6b7280',
                             overflow: 'hidden',
                             textOverflow: 'ellipsis',
                             whiteSpace: 'nowrap',
                             cursor: 'pointer'
                           }}
-                          title={`${event.title} - ${event.time} - ${event.location}`}
+                          title={`${event.title} - ${event.time} - ${event.location} - ${event.screenings} screenings`}
                           onClick={(e) => handleEventClick(event, e)}
                         >
                           <div style={{ fontWeight: 'var(--font-weight-medium)' }}>{event.title}</div>
@@ -1103,3 +1225,4 @@ export default function Calendar() {
     </div>
   );
 }
+

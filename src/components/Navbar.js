@@ -9,7 +9,11 @@ function Navbar() {
     <nav className="navbar">
       <div className="navbar-container">
         <Link to="/" className="navbar-logo">
-          BLACK HEART ASSOCIATION
+          <img 
+            src="/BHA-Logo.png" 
+            alt="Black Heart Association Logo" 
+            className="navbar-logo-img"
+          />
         </Link>
         
         <div className="navbar-menu">
