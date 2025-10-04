@@ -258,6 +258,7 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ## Authors
 - **Astra** - [wkeav](https://github.com/wkeav)
+- **Andre** - [drewoodward](https://github.com/drewoodward)
   
 
 ---
