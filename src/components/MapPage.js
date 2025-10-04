@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from "react";
-import { MapContainer, TileLayer, Circle, Tooltip, GeoJSON } from "react-leaflet";
+import { MapContainer, TileLayer, Circle, Tooltip, GeoJSON} from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import NewsModal from "./NewsModal";
 import ChatComponent from "./ChatComponent";
@@ -60,8 +60,16 @@ function MapPage() {
     checkMobile();
     window.addEventListener('resize', checkMobile);
 
+
+     // Fetch food desert data
+    fetch("http://127.0.0.1:3000/api/food-desert")
+      .then(async res => await res.json())  
+      .then(data => {
+        setFoodDesertData(data.food_desert_severity);
+      });
+
      // Fetch food desert data - try both localhost and 127.0.0.1
-    const foodDesertUrls = ["http://localhost:5000/api/food-desert", "http://127.0.0.1:5000/api/food-desert", "http://localhost:3000/api/food-desert"];
+    const foodDesertUrls = ["http://localhost:3000/api/food-desert", "http://127.0.0.1:5000/api/food-desert", "http://localhost:3000/api/food-desert"];
     
     const fetchFoodDesertData = async () => {
       for (const url of foodDesertUrls) {
@@ -82,6 +90,19 @@ function MapPage() {
     fetchFoodDesertData();
     
     return () => window.removeEventListener('resize', checkMobile);
+  }, []);
+
+  // Ensure page is scrolled to top when this component mounts (when navigating to the Map page)
+  useEffect(() => {
+    // Use both document and window methods to cover different browsers/environments
+    try {
+      window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+      document.documentElement.scrollTop = 0;
+      document.body.scrollTop = 0;
+    } catch (e) {
+      // fallback
+      window.scrollTo(0, 0);
+    }
   }, []);
 
   // Handle resize functionality
@@ -211,6 +232,7 @@ function MapPage() {
           center={[37.8, -96]}
           zoom={4}
           style={{ height: "100%", width: "100%" }}
+          zoomControl={false}
         >
           <TileLayer
             url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"

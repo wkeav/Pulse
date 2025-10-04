@@ -1,4 +1,6 @@
 import React, { useState } from 'react';
+import './CalendarPage.css';
+import { useEvents } from '../context/EventsContext';
 
 // Simple UI Components using CSS custom properties
 const Button = ({ children, onClick, variant = 'default', size = 'default', className = '', ...props }) => {
@@ -88,8 +90,8 @@ const SelectTrigger = ({ children, className = '', isOpen, ...props }) => {
     padding: '0.5rem 1rem',
     borderRadius: 'var(--radius)',
     border: '1px solid var(--border)',
-    backgroundColor: '#ffffff',
-    color: '#1f2937',
+    backgroundColor: 'var(--card)',
+    color: 'var(--card-foreground)',
     fontSize: 'var(--font-size)',
     cursor: 'pointer',
     display: 'flex',
@@ -126,7 +128,7 @@ const SelectContent = ({ children, onClose, onValueChange, value, ...props }) =>
     top: '100%',
     left: 0,
     right: 0,
-    backgroundColor: '#ffffff',
+    backgroundColor: 'var(--card)',
     border: '1px solid var(--border)',
     borderRadius: 'var(--radius)',
     boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)',
@@ -157,11 +159,11 @@ const SelectItem = ({ children, value, onSelect, isSelected, onClose, ...props }
     padding: '0.5rem 1rem',
     cursor: 'pointer',
     fontSize: 'var(--font-size)',
-    color: '#1f2937',
+    color: 'var(--foreground)',
     display: 'flex',
     alignItems: 'center',
     gap: '0.5rem',
-    backgroundColor: isSelected ? '#f3f4f6' : 'transparent',
+    backgroundColor: isSelected ? 'var(--accent)' : 'transparent',
     transition: 'background-color 0.2s ease'
   };
 
@@ -176,7 +178,7 @@ const SelectItem = ({ children, value, onSelect, isSelected, onClose, ...props }
       onClick={handleClick}
       onMouseEnter={(e) => {
         if (!isSelected) {
-          e.target.style.backgroundColor = '#f9fafb';
+          e.target.style.backgroundColor = 'var(--muted)';
         }
       }}
       onMouseLeave={(e) => {
@@ -286,170 +288,6 @@ const buses = [
   { id: 'No Bus', name: 'No Bus', color: 'bg-gray-500' },
 ];
 
-const mockEvents = [
-  { 
-    id: 1,
-    date: '2025-01-15', 
-    employee: 'marcus', 
-    title: 'Community Outreach Meeting', 
-    time: '9:00 AM',
-    bus: 'Bus A',
-    location: 'Downtown Community Center',
-    screenings: '3'
-  },
-  { 
-    id: 2,
-    date: '2025-01-15', 
-    employee: 'sophia', 
-    title: 'Fundraising Event Setup', 
-    time: '2:00 PM',
-    bus: 'Bus B',
-    location: 'City Park Pavilion',
-    screenings: '2'
-  },
-  { 
-    id: 3,
-    date: '2025-01-16', 
-    employee: 'david', 
-    title: 'Volunteer Training Session', 
-    time: '10:00 AM',
-    bus: 'Bus A',
-    location: 'Black Heart Association HQ',
-    screenings: '1'
-  },
-  { 
-    id: 4,
-    date: '2025-01-16', 
-    employee: 'elena', 
-    title: 'Food Distribution', 
-    time: '3:00 PM',
-    bus: 'Bus B',
-    location: 'Westside Food Bank',
-    screenings: '4'
-  },
-  { 
-    id: 5,
-    date: '2025-01-17', 
-    employee: 'james', 
-    title: 'Board Meeting', 
-    time: '11:00 AM',
-    bus: 'No Bus',
-    location: 'Black Heart Association HQ',
-    screenings: '1'
-  },
-  { 
-    id: 6,
-    date: '2025-01-18', 
-    employee: 'luna', 
-    title: 'Youth Program Workshop', 
-    time: '1:00 PM',
-    bus: 'Bus A',
-    location: 'Eastside Community Center',
-    screenings: '2'
-  },
-  { 
-    id: 7,
-    date: '2025-01-18', 
-    employee: 'marcus', 
-    title: 'Emergency Response Training', 
-    time: '4:00 PM',
-    bus: 'Bus B',
-    location: 'Fire Station #3',
-    screenings: '3'
-  },
-  { 
-    id: 8,
-    date: '2025-01-20', 
-    employee: 'sophia', 
-    title: 'Donor Appreciation Event', 
-    time: '9:30 AM',
-    bus: 'Bus A',
-    location: 'Grand Hotel Ballroom',
-    screenings: '1'
-  },
-  { 
-    id: 9,
-    date: '2025-01-21', 
-    employee: 'david', 
-    title: 'Homeless Shelter Visit', 
-    time: '2:30 PM',
-    bus: 'Bus B',
-    location: 'Hope Shelter',
-    screenings: '2'
-  },
-  { 
-    id: 10,
-    date: '2025-01-22', 
-    employee: 'elena', 
-    title: 'Senior Care Program', 
-    time: '10:30 AM',
-    bus: 'Bus A',
-    location: 'Golden Years Retirement Home',
-    screenings: '3'
-  },
-  { 
-    id: 11,
-    date: '2025-01-23', 
-    employee: 'james', 
-    title: 'Medical Mission Planning', 
-    time: '3:30 PM',
-    bus: 'No Bus',
-    location: 'Black Heart Association HQ',
-    screenings: '1'
-  },
-  { 
-    id: 12,
-    date: '2025-01-24', 
-    employee: 'luna', 
-    title: 'Community Health Fair', 
-    time: '11:30 AM',
-    bus: 'Bus B',
-    location: 'Central Plaza',
-    screenings: '5'
-  },
-  // October 2025 Events
-  { 
-    id: 13,
-    date: '2025-10-03', 
-    employee: 'marcus', 
-    title: 'Family Reunion', 
-    time: '2:00 PM',
-    bus: 'Bus A',
-    location: 'Houston',
-    screenings: '8'
-  },
-  { 
-    id: 14,
-    date: '2025-10-15', 
-    employee: 'sophia', 
-    title: 'Church Health Fair', 
-    time: '9:30 AM',
-    bus: 'Bus B',
-    location: 'Arlington',
-    screenings: '12'
-  },
-  { 
-    id: 15,
-    date: '2025-10-22', 
-    employee: 'david', 
-    title: 'Community Festival', 
-    time: '4:30 PM',
-    bus: 'Bus A',
-    location: 'Sugar Land',
-    screenings: '15'
-  },
-  { 
-    id: 16,
-    date: '2025-10-28', 
-    employee: 'elena', 
-    title: 'Corporate Event', 
-    time: '11:45 AM',
-    bus: 'Bus B',
-    location: 'Dallas',
-    screenings: '20'
-  },
-];
-
 // Utility functions for monthly impact calculations
 export const calculateMonthlyScreenings = (events, year, month) => {
   const monthStr = String(month + 1).padStart(2, '0');
@@ -457,7 +295,10 @@ export const calculateMonthlyScreenings = (events, year, month) => {
   
   return events
     .filter(event => event.date.startsWith(yearMonth))
-    .reduce((total, event) => total + parseInt(event.screenings || 0), 0);
+    .reduce((total, event) => {
+      const screenings = event.screenings ? parseInt(event.screenings) : 0;
+      return total + (isNaN(screenings) ? 0 : screenings);
+    }, 0);
 };
 
 export const calculateMonthlyCities = (events, year, month) => {
@@ -489,12 +330,12 @@ export const getCurrentMonthMetrics = (events) => {
 // Main function of calendar 
 
 export default function Calendar() {
+  const { events, addEvent, updateEvent, deleteEvent } = useEvents();
   const [currentDate, setCurrentDate] = useState(new Date()); // Current date
   const [selectedBus, setSelectedBus] = useState('all');
   const [isDarkMode, setIsDarkMode] = useState(false);
   const [hoveredDay, setHoveredDay] = useState(null);
 
-  const [events, setEvents] = useState(mockEvents);
   const [selectedDate, setSelectedDate] = useState(null);
   const [selectedEvent, setSelectedEvent] = useState(null);
   const [showEventModal, setShowEventModal] = useState(false);
@@ -508,8 +349,11 @@ export default function Calendar() {
 
   // Toggle dark mode
   const toggleDarkMode = () => {
-    setIsDarkMode(!isDarkMode);
+    const newDarkMode = !isDarkMode;
+    setIsDarkMode(newDarkMode);
     document.documentElement.classList.toggle('dark');
+    console.log('Theme toggled to:', newDarkMode ? 'dark' : 'light');
+    console.log('Document classes:', document.documentElement.className);
   };
 
   const getDaysInMonth = (date) => {
@@ -569,21 +413,13 @@ export default function Calendar() {
   const handleSaveEvent = (eventData) => {
     if (isEditing && selectedEvent) {
       // Update existing event
-      setEvents(prevEvents => 
-        prevEvents.map(event => 
-          event.id === selectedEvent.id 
-            ? { ...event, ...eventData }
-            : event
-        )
-      );
+      updateEvent(selectedEvent.id, eventData);
     } else {
       // Create new event
-      const newEvent = {
-        id: Date.now(), // Simple ID generation
+      addEvent({
         ...eventData,
         date: selectedDate
-      };
-      setEvents(prevEvents => [...prevEvents, newEvent]);
+      });
     }
     setShowEventModal(false);
     setSelectedEvent(null);
@@ -592,9 +428,7 @@ export default function Calendar() {
 
   const handleDeleteEvent = () => {
     if (selectedEvent) {
-      setEvents(prevEvents => 
-        prevEvents.filter(event => event.id !== selectedEvent.id)
-      );
+      deleteEvent(selectedEvent.id);
       setShowEventModal(false);
       setSelectedEvent(null);
       setSelectedDate(null);
@@ -621,13 +455,15 @@ export default function Calendar() {
   const containerStyles = {
     minHeight: '100vh',
     backgroundColor: 'var(--background)',
-    color: 'var(--foreground)'
+    color: 'var(--foreground)',
+    transition: 'background-color 0.3s ease, color 0.3s ease'
   };
 
   const headerStyles = {
     padding: '1.5rem',
     borderBottom: '1px solid var(--border)',
-    backgroundColor: 'var(--card)'
+    backgroundColor: 'var(--card)',
+    transition: 'background-color 0.3s ease, border-color 0.3s ease'
   };
 
   const flexBetweenStyles = {
@@ -688,7 +524,7 @@ export default function Calendar() {
 
     const handleSubmit = (e) => {
       e.preventDefault();
-      if (formData.title.trim() && formData.employee && formData.time && formData.bus && formData.location.trim() && formData.screenings.trim()) {
+      if (formData.title.trim() && formData.employee && formData.time && formData.bus && formData.location.trim()) {
         handleSaveEvent(formData);
       }
     };
@@ -704,7 +540,7 @@ export default function Calendar() {
           left: 0,
           right: 0,
           bottom: 0,
-          backgroundColor: 'transparent',
+          backgroundColor: 'rgba(0, 0, 0, 0.5)',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
@@ -714,9 +550,10 @@ export default function Calendar() {
       >
         <div 
           style={{
-            backgroundColor: '#ffffff',
-            border: '3px solid #e5e7eb',
-            borderRadius: '12px',
+            backgroundColor: 'var(--card)',
+            color: 'var(--card-foreground)',
+            border: '1px solid var(--border)',
+            borderRadius: 'var(--radius-lg)',
             padding: '2rem',
             width: '90%',
             maxWidth: '500px',
@@ -734,7 +571,7 @@ export default function Calendar() {
             <h3 style={{
               fontSize: '1.25rem',
               fontWeight: 'var(--font-weight-medium)',
-              color: '#1f2937',
+              color: 'var(--foreground)',
               margin: 0
             }}>
               {isEditing ? 'Edit Event' : 'Add New Event'}
@@ -746,7 +583,7 @@ export default function Calendar() {
                 border: 'none',
                 fontSize: '1.5rem',
                 cursor: 'pointer',
-                color: '#6b7280'
+                color: 'var(--muted-foreground)'
               }}
             >
               ×
@@ -760,7 +597,7 @@ export default function Calendar() {
                 marginBottom: '0.5rem',
                 fontSize: '0.875rem',
                 fontWeight: 'var(--font-weight-medium)',
-                color: '#1f2937'
+                color: 'var(--foreground)'
               }}>
                 Event Name *
               </label>
@@ -773,8 +610,8 @@ export default function Calendar() {
                   padding: '0.75rem',
                   border: '1px solid var(--border)',
                   borderRadius: 'var(--radius)',
-                  backgroundColor: 'var(--background)',
-                  color: '#1f2937',
+                  backgroundColor: 'var(--input-background)',
+                  color: 'var(--foreground)',
                   fontSize: 'var(--font-size)'
                 }}
                 placeholder="Enter event name"
@@ -788,7 +625,7 @@ export default function Calendar() {
                 marginBottom: '0.5rem',
                 fontSize: '0.875rem',
                 fontWeight: 'var(--font-weight-medium)',
-                color: '#1f2937'
+                color: 'var(--foreground)'
               }}>
                 Employee *
               </label>
@@ -800,8 +637,8 @@ export default function Calendar() {
                   padding: '0.75rem',
                   border: '1px solid var(--border)',
                   borderRadius: 'var(--radius)',
-                  backgroundColor: 'var(--background)',
-                  color: '#1f2937',
+                  backgroundColor: 'var(--input-background)',
+                  color: 'var(--foreground)',
                   fontSize: 'var(--font-size)'
                 }}
                 required
@@ -818,7 +655,7 @@ export default function Calendar() {
                 marginBottom: '0.5rem',
                 fontSize: '0.875rem',
                 fontWeight: 'var(--font-weight-medium)',
-                color: '#1f2937'
+                color: 'var(--foreground)'
               }}>
                 Time *
               </label>
@@ -831,8 +668,8 @@ export default function Calendar() {
                   padding: '0.75rem',
                   border: '1px solid var(--border)',
                   borderRadius: 'var(--radius)',
-                  backgroundColor: 'var(--background)',
-                  color: '#1f2937',
+                  backgroundColor: 'var(--input-background)',
+                  color: 'var(--foreground)',
                   fontSize: 'var(--font-size)'
                 }}
                 required
@@ -845,7 +682,7 @@ export default function Calendar() {
                 marginBottom: '0.5rem',
                 fontSize: '0.875rem',
                 fontWeight: 'var(--font-weight-medium)',
-                color: '#1f2937'
+                color: 'var(--foreground)'
               }}>
                 Bus *
               </label>
@@ -857,8 +694,8 @@ export default function Calendar() {
                   padding: '0.75rem',
                   border: '1px solid var(--border)',
                   borderRadius: 'var(--radius)',
-                  backgroundColor: 'var(--background)',
-                  color: '#1f2937',
+                  backgroundColor: 'var(--input-background)',
+                  color: 'var(--foreground)',
                   fontSize: 'var(--font-size)'
                 }}
                 required
@@ -875,7 +712,7 @@ export default function Calendar() {
                 marginBottom: '0.5rem',
                 fontSize: '0.875rem',
                 fontWeight: 'var(--font-weight-medium)',
-                color: '#1f2937'
+                color: 'var(--foreground)'
               }}>
                 City *
               </label>
@@ -888,8 +725,8 @@ export default function Calendar() {
                   padding: '0.75rem',
                   border: '1px solid var(--border)',
                   borderRadius: 'var(--radius)',
-                  backgroundColor: 'var(--background)',
-                  color: '#1f2937',
+                  backgroundColor: 'var(--input-background)',
+                  color: 'var(--foreground)',
                   fontSize: 'var(--font-size)'
                 }}
                 placeholder="Enter city"
@@ -903,13 +740,13 @@ export default function Calendar() {
                 marginBottom: '0.5rem',
                 fontSize: '0.875rem',
                 fontWeight: 'var(--font-weight-medium)',
-                color: '#1f2937'
+                color: 'var(--foreground)'
               }}>
-                Number of Screenings *
+                Number of Screenings
               </label>
               <input
                 type="number"
-                min="1"
+                min="0"
                 value={formData.screenings}
                 onChange={(e) => handleInputChange('screenings', e.target.value)}
                 style={{
@@ -917,12 +754,11 @@ export default function Calendar() {
                   padding: '0.75rem',
                   border: '1px solid var(--border)',
                   borderRadius: 'var(--radius)',
-                  backgroundColor: 'var(--background)',
-                  color: '#1f2937',
+                  backgroundColor: 'var(--input-background)',
+                  color: 'var(--foreground)',
                   fontSize: 'var(--font-size)'
                 }}
                 placeholder="Enter number of screenings"
-                required
               />
             </div>
 
@@ -936,12 +772,12 @@ export default function Calendar() {
                   type="button"
                   variant="outline"
                   onClick={handleDeleteEvent}
-                  style={{ 
-                    backgroundColor: '#dc2626', 
-                    color: 'white', 
-                    borderColor: '#dc2626',
-                    fontWeight: '500'
-                  }}
+                    style={{ 
+                      backgroundColor: 'var(--destructive)', 
+                      color: 'var(--destructive-foreground)', 
+                      borderColor: 'var(--destructive)',
+                      fontWeight: '500'
+                    }}
                 >
                   Delete
                 </Button>
@@ -965,8 +801,8 @@ export default function Calendar() {
       <header style={headerStyles}>
         <div style={flexBetweenStyles}>
           <div>
-            {/* <h1 style={titleStyles}>TechCorp Solutions</h1>
-            <p style={subtitleStyles}>Employee Calendar System</p> */}
+            <h1 style={titleStyles}>Black Heart Association</h1>
+            <p style={subtitleStyles}>Calendar System - {isDarkMode ? 'Dark' : 'Light'} Mode</p>
           </div>
           <div style={flexCenterStyles}>
             <Users style={{ color: 'var(--muted-foreground)' }} />
@@ -1018,7 +854,7 @@ export default function Calendar() {
               <h2 style={{
                 fontSize: '1.875rem',
                 fontWeight: 'var(--font-weight-medium)',
-                color: '#1f2937',
+                color: 'var(--foreground)',
                 margin: '0 1rem'
               }}>
                 {monthNames[currentDate.getMonth()]} {currentDate.getFullYear()}
@@ -1069,7 +905,7 @@ export default function Calendar() {
                 marginBottom: '0.75rem',
                 fontSize: '1rem',
                 fontWeight: 'var(--font-weight-medium)',
-                color: '#1f2937'
+                color: 'var(--foreground)'
               }}>Bus Color Legend</h3>
               <div style={{
                 display: 'flex',
@@ -1088,7 +924,7 @@ export default function Calendar() {
                     }} />
                     <span style={{
                       fontSize: '0.875rem',
-                      color: '#1f2937'
+                      color: 'var(--foreground)'
                     }}>{bus.name}</span>
                   </div>
                 ))}
@@ -1134,7 +970,7 @@ export default function Calendar() {
                   height: '8rem',
                   borderRight: '1px solid var(--border)',
                   borderBottom: '1px solid var(--border)',
-                  backgroundColor: 'rgba(236, 236, 240, 0.3)'
+                  backgroundColor: 'var(--muted)'
                 }} />
               ))}
 
@@ -1156,8 +992,8 @@ export default function Calendar() {
                       borderRight: '1px solid var(--border)',
                       borderBottom: '1px solid var(--border)',
                       padding: '0.5rem',
-                      backgroundColor: isToday ? '#e3f2fd' : 
-                                    hoveredDay === day ? 'var(--accent)' : 'var(--card)',
+                      backgroundColor: isToday ? 'var(--accent)' : 
+                                     hoveredDay === day ? 'var(--accent)' : 'var(--card)',
                       transition: 'background-color 0.2s ease',
                       cursor: 'pointer',
                       position: 'relative'
@@ -1170,15 +1006,15 @@ export default function Calendar() {
                       fontSize: '0.875rem',
                       fontWeight: isToday ? 'bold' : 'var(--font-weight-medium)',
                       marginBottom: '0.5rem',
-                      color: isToday ? '#1976d2' : 'var(--foreground)',
+                      color: isToday ? 'var(--primary)' : 'var(--foreground)',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
                       width: '1.5rem',
                       height: '1.5rem',
                       borderRadius: '50%',
-                      backgroundColor: isToday ? '#1976d2' : 'transparent',
-                      color: isToday ? 'white' : 'var(--foreground)'
+                      backgroundColor: isToday ? 'var(--primary)' : 'transparent',
+                      color: isToday ? 'var(--primary-foreground)' : 'var(--foreground)'
                     }}>
                       {day}
                     </div>
