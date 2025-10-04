@@ -2,6 +2,8 @@ import React, { useState } from "react";
 import { MapContainer, TileLayer, Circle, Tooltip } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import NewsModal from "./NewsModal";
+import ChatComponent from "./ChatComponent";
+import "./MapPage.css";
 
 /* sample states */
 const US_STATES = [
@@ -131,6 +133,7 @@ function MapPage() {
         }}>
           <div style={{
             fontSize: "28px",
+            animation: "heartbeat 1.5s ease-in-out infinite",
             filter: "drop-shadow(0 0 3px rgba(0,0,0,0.8))"
           }}>
             🤍
@@ -142,7 +145,7 @@ function MapPage() {
             fontWeight: "600",
             textShadow: "0 2px 4px rgba(0, 0, 0, 0.5)"
           }}>
-            Ask Me About Health Policy and News
+            Ask me about the news
           </h3>
         </div>
         
@@ -151,73 +154,13 @@ function MapPage() {
           border: "2px solid #94a3b8", 
           borderRadius: "16px",
           backgroundColor: "white",
-          padding: "20px",
+          padding: "0",
           marginBottom: "15px",
           overflowY: "auto",
           boxShadow: "inset 0 2px 8px rgba(100, 116, 139, 0.15)",
           background: "linear-gradient(145deg, #ffffff 0%, #f8fafc 100%)"
         }}>
-          {/* Chat messages will go here */}
-          <div style={{ 
-            display: "flex", 
-            alignItems: "center", 
-            justifyContent: "center",
-            height: "100%",
-            color: "#64748b",
-            fontStyle: "italic",
-            fontSize: "16px"
-          }}>
-            <span>💭</span>
-          </div>
-        </div>
-        
-        <div style={{ display: "flex", gap: "12px", alignItems: "center" }}>
-          <input 
-            type="text" 
-            placeholder="Ask about health policies, news, or data..."
-            style={{
-              flex: "1",
-              padding: "12px 16px",
-              border: "2px solid #94a3b8",
-              borderRadius: "25px",
-              fontSize: "14px",
-              outline: "none",
-              backgroundColor: "white",
-              transition: "all 0.3s ease",
-              boxShadow: "0 2px 4px rgba(100, 116, 139, 0.15)"
-            }}
-            onFocus={(e) => {
-              e.target.style.borderColor = "#64748b";
-              e.target.style.boxShadow = "0 4px 12px rgba(100, 116, 139, 0.25)";
-            }}
-            onBlur={(e) => {
-              e.target.style.borderColor = "#94a3b8";
-              e.target.style.boxShadow = "0 2px 4px rgba(100, 116, 139, 0.15)";
-            }}
-          />
-          <button style={{
-            padding: "12px 20px",
-            background: "linear-gradient(135deg, #64748b 0%, #475569 100%)",
-            color: "white",
-            border: "none",
-            borderRadius: "25px",
-            cursor: "pointer",
-            fontSize: "14px",
-            fontWeight: "600",
-            transition: "all 0.3s ease",
-            boxShadow: "0 4px 12px rgba(100, 116, 139, 0.3)",
-            minWidth: "80px"
-          }}
-          onMouseEnter={(e) => {
-            e.target.style.transform = "translateY(-2px)";
-            e.target.style.boxShadow = "0 6px 16px rgba(100, 116, 139, 0.4)";
-          }}
-          onMouseLeave={(e) => {
-            e.target.style.transform = "translateY(0)";
-            e.target.style.boxShadow = "0 4px 12px rgba(100, 116, 139, 0.3)";
-          }}>
-            💌 Send
-          </button>
+          <ChatComponent />
         </div>
       </div>
 

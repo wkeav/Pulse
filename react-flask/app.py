@@ -1,7 +1,9 @@
-from flask import Flask, jsonify, request
+from flask import Flask, jsonify, request, Response
 from flask_cors import CORS
 import requests
 import os
+import httpx
+import json
 from dotenv import load_dotenv
 
 # Load environment variables
@@ -10,6 +12,98 @@ load_dotenv()
 app = Flask(__name__)
 # Allow CORS for all routes during development
 CORS(app, origins=["http://localhost:3000", "http://127.0.0.1:3000", "http://localhost:3001", "http://127.0.0.1:3001"])
+
+OPENAI_BASE = "https://api.fireworks.ai/inference/v1"  # Fireworks AI
+MODEL = "accounts/fireworks/models/llama-v3p1-8b-instruct"  # You can change this model
+FIREWORKS_API_KEY = os.getenv("FIREWORKS_API_KEY")
+
+SYSTEM_PROMPT = (
+    "You are a helpful assistant that answers questions about health policy, "
+    "medical research, and funding opportunities. Provide accurate and helpful "
+    "information based on your training data. This is not medical advice; "
+    "always consult healthcare professionals for medical decisions."
+)
+
+@app.post("/api/chat")
+def chat():
+    """Simple chat endpoint without RAG."""
+    try:
+        data = request.get_json()
+        query = data.get("query", "")
+        
+        if not query.strip():
+            return jsonify(error="Query cannot be empty"), 400
+        
+        # Simple messages without context
+        messages = [
+            {"role": "system", "content": SYSTEM_PROMPT},
+            {"role": "user", "content": query}
+        ]
+        
+        # Call Fireworks AI
+        try:
+            import os
+            api_key = os.getenv("FIREWORKS_API_KEY")
+            if not api_key or api_key == "your_api_key_here":
+                return jsonify(error="FIREWORKS_API_KEY not set or still using placeholder. Please set your actual API key in the .env file."), 503
+            
+            headers = {
+                "Authorization": f"Bearer {api_key}",
+                "Content-Type": "application/json"
+            }
+            
+            with httpx.Client(base_url=OPENAI_BASE, timeout=60, headers=headers) as client:
+                response = client.post(
+                    "/chat/completions",
+                    json={
+                        "model": MODEL,
+                        "messages": messages,
+                        "temperature": 0.2,
+                        "stream": True
+                    }
+                )
+                response.raise_for_status()
+                
+                def generate():
+                    for chunk in response.iter_text():
+                        yield chunk
+                
+                return Response(generate(), mimetype="text/event-stream")
+                
+        except httpx.ConnectError:
+            return jsonify(error="Fireworks AI API not available. Please check your internet connection and API key."), 503
+        except Exception as e:
+            return jsonify(error=f"LLM request failed: {str(e)}"), 500
+            
+    except Exception as e:
+        return jsonify(error=f"Chat request failed: {str(e)}"), 500
+
+@app.get("/api/status")
+def status():
+    """Check system status."""
+    import os
+    api_key = os.getenv("FIREWORKS_API_KEY")
+    
+    if not api_key or api_key == "your_api_key_here":
+        fireworks_status = "api_key_missing"
+        message = "FIREWORKS_API_KEY not set or still using placeholder"
+    else:
+        try:
+            # Check if Fireworks API is accessible
+            headers = {"Authorization": f"Bearer {api_key}"}
+            with httpx.Client(timeout=5, headers=headers) as client:
+                response = client.get(f"{OPENAI_BASE}/models")
+                fireworks_status = "running" if response.status_code == 200 else "error"
+                message = "RAG system with Fireworks AI status"
+        except Exception as e:
+            fireworks_status = "not_accessible"
+            message = f"Cannot reach Fireworks AI API: {str(e)}"
+    
+    return jsonify({
+        "fireworks_api": fireworks_status,
+        "model": MODEL,
+        "message": message
+    })
 
 @app.get("/api/hello")
 def hello():
