@@ -1,6 +1,14 @@
-# Scheduling and Health Policy Research Tool for Black Heart Association
+# Pulse: Scheduling and Health Policy Research Tool for Black Heart Association
 
 A comprehensive full-stack web application that combines scheduling, interactive mapping, health news aggregation, and AI-powered chat assistance for health policy research and funding opportunities.
+
+## Authors
+- **Astra** - [wkeav](https://github.com/wkeav)
+- **Andre** - [drewoodward](https://github.com/drewoodward)
+- **Abigail** - [abigailzheng](https://github.com/abigailzheng)
+- **Mary** - [panda41983](https://github.com/panda41983)
+- **Shannon** - [shannon-jliu](https://github.com/shannon-jliu)
+- **Kevin** - [kqwang123](https://github.com/kqwang123)
 
 ## 🌟 Features
 
@@ -241,13 +249,6 @@ Streams AI responses for health policy and research questions.
 ## License
 This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
 
-## Authors
-- **Astra** - [wkeav](https://github.com/wkeav)
-- **Andre** - [drewoodward](https://github.com/drewoodward)
-- **Abigail** - [abigailzheng](https://github.com/abigailzheng)
-- **Mary** - [panda41983](https://github.com/panda41983)
-- **Shannon** - [shannon-jliu](https://github.com/shannon-jliu)
-- **Kevin** - [kqwang123](https://github.com/kqwang123)
   
 
 ---
