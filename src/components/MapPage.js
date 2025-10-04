@@ -91,20 +91,30 @@ function MapPage() {
     };
   }, [isResizing]);
 
-  const fetchNews = (state, county = null) => {
-    fetch("http://localhost:5000/api/county-news", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ state, county }),
-    })
-      .then((res) => res.json())
-      .then((data) => {
-        setModalArticles(data.news);
-        setModalVisible(true);
-      })
-      .catch((err) => {
-        console.error("Error fetching news:", err);
-      });
+  const fetchNews = async (state, county = null) => {
+    const urls = ["http://localhost:5000/api/county-news", "http://127.0.0.1:5000/api/county-news"];
+    
+    for (const url of urls) {
+      try {
+        const response = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ state, county }),
+        });
+        
+        if (response.ok) {
+          const data = await response.json();
+          setModalArticles(data.news);
+          setModalVisible(true);
+          return; // Success, exit the function
+        }
+      } catch (err) {
+        console.log(`Failed to fetch from ${url}, trying next...`);
+      }
+    }
+    
+    // If we get here, both URLs failed
+    console.error("Error fetching news from both localhost and 127.0.0.1");
   };
 
   return (

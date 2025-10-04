@@ -11,7 +11,11 @@ load_dotenv()
 
 app = Flask(__name__)
 # Allow CORS for all routes during development
-CORS(app, origins=["http://localhost:3000", "http://127.0.0.1:3000", "http://localhost:3001", "http://127.0.0.1:3001"])
+CORS(app, 
+     origins=["http://localhost:3000", "http://127.0.0.1:3000", "http://localhost:3001", "http://127.0.0.1:3001", "http://localhost:5000", "http://127.0.0.1:5000"],
+     methods=["GET", "POST", "OPTIONS"],
+     allow_headers=["Content-Type", "Authorization", "Access-Control-Allow-Origin"],
+     supports_credentials=True)
 
 OPENAI_BASE = "https://api.fireworks.ai/inference/v1"  # Fireworks AI
 MODEL = "accounts/fireworks/models/llama-v3p1-8b-instruct"  # You can change this model
@@ -180,9 +184,13 @@ def get_health_news(state, county=None):
         return []
 
 
-@app.post("/api/county-news")
+@app.route("/api/county-news", methods=["POST", "OPTIONS"])
 def county_news():
     """Return heart health news for a given county/state."""
+    if request.method == "OPTIONS":
+        # Handle CORS preflight request
+        return '', 200
+    
     data = request.get_json()
     state = data.get("state")
     county = data.get("county")
