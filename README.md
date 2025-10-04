@@ -1,4 +1,4 @@
-# Scheduling Health Policy Research Tool for Black Heart Association
+# Scheduling and Health Policy Research Tool for Black Heart Association
 
 A comprehensive full-stack web application that combines scheduling, interactive mapping, health news aggregation, and AI-powered chat assistance for health policy research and funding opportunities.
 
