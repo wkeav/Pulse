@@ -92,7 +92,7 @@ function MapPage() {
   }, [isResizing]);
 
   const fetchNews = async (state, county = null) => {
-    const urls = ["http://localhost:5000/api/county-news", "http://127.0.0.1:5000/api/county-news"];
+    const urls = ["http://localhost:5000/api/county-news", "http://127.0.0.1:5000/api/county-news", "http://localhost:3000/api/county-news"];
     
     for (const url of urls) {
       try {
