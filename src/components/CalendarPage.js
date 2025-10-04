@@ -16,6 +16,7 @@ const Button = ({ children, onClick, variant = 'default', size = 'default', clas
     gap: '0.5rem'
   };
 
+
   const variantStyles = {
     default: {
       backgroundColor: 'var(--primary)',
@@ -60,8 +61,8 @@ const SelectTrigger = ({ children, className = '', ...props }) => {
     padding: '0.5rem 1rem',
     borderRadius: 'var(--radius)',
     border: '1px solid var(--border)',
-    backgroundColor: 'var(--background)',
-    color: 'var(--foreground)',
+                  backgroundColor: '#ffffff',
+                  color: '#1f2937',
     fontSize: 'var(--font-size)',
     cursor: 'pointer',
     display: 'flex',
@@ -199,34 +200,140 @@ const Moon = ({ className = '', ...props }) => (
 // Mock employee data with colors
 const employees = [
   { id: 'all', name: 'All Employees', color: '' },
-  { id: 'john', name: 'John Smith', color: 'bg-blue-500' },
-  { id: 'sarah', name: 'Sarah Johnson', color: 'bg-green-500' },
-  { id: 'mike', name: 'Mike Davis', color: 'bg-purple-500' },
-  { id: 'emma', name: 'Emma Wilson', color: 'bg-orange-500' },
-  { id: 'alex', name: 'Alex Brown', color: 'bg-red-500' },
-  { id: 'lisa', name: 'Lisa Garcia', color: 'bg-pink-500' },
+  { id: 'marcus', name: 'Marcus Chen', color: 'bg-blue-500' },
+  { id: 'sophia', name: 'Sophia Rodriguez', color: 'bg-green-500' },
+  { id: 'david', name: 'David Thompson', color: 'bg-purple-500' },
+  { id: 'elena', name: 'Elena Petrov', color: 'bg-orange-500' },
+  { id: 'james', name: 'James Wilson', color: 'bg-red-500' },
+  { id: 'luna', name: 'Luna Martinez', color: 'bg-pink-500' },
 ];
 
 // Mock events/appointments
+// Mock events/appointments for Black Heart Association
 const mockEvents = [
-  { date: '2025-01-15', employee: 'john', title: 'Team Meeting', time: '9:00 AM' },
-  { date: '2025-01-15', employee: 'sarah', title: 'Client Call', time: '2:00 PM' },
-  { date: '2025-01-16', employee: 'mike', title: 'Project Review', time: '10:00 AM' },
-  { date: '2025-01-16', employee: 'emma', title: 'Training Session', time: '3:00 PM' },
-  { date: '2025-01-17', employee: 'alex', title: 'Budget Planning', time: '11:00 AM' },
-  { date: '2025-01-18', employee: 'lisa', title: 'Design Review', time: '1:00 PM' },
-  { date: '2025-01-18', employee: 'john', title: 'Sprint Planning', time: '4:00 PM' },
-  { date: '2025-01-20', employee: 'sarah', title: 'Stakeholder Meeting', time: '9:30 AM' },
-  { date: '2025-01-21', employee: 'mike', title: 'Code Review', time: '2:30 PM' },
-  { date: '2025-01-22', employee: 'emma', title: 'Workshop', time: '10:30 AM' },
-  { date: '2025-01-23', employee: 'alex', title: 'Performance Review', time: '3:30 PM' },
-  { date: '2025-01-24', employee: 'lisa', title: 'Client Presentation', time: '11:30 AM' },
+  { 
+    id: 1,
+    date: '2025-01-15', 
+    employee: 'marcus', 
+    title: 'Community Outreach Meeting', 
+    time: '9:00 AM',
+    bus: 'Bus A',
+    location: 'Downtown Community Center'
+  },
+  { 
+    id: 2,
+    date: '2025-01-15', 
+    employee: 'sophia', 
+    title: 'Fundraising Event Setup', 
+    time: '2:00 PM',
+    bus: 'Bus B',
+    location: 'City Park Pavilion'
+  },
+  { 
+    id: 3,
+    date: '2025-01-16', 
+    employee: 'david', 
+    title: 'Volunteer Training Session', 
+    time: '10:00 AM',
+    bus: 'Bus A',
+    location: 'Black Heart Association HQ'
+  },
+  { 
+    id: 4,
+    date: '2025-01-16', 
+    employee: 'elena', 
+    title: 'Food Distribution', 
+    time: '3:00 PM',
+    bus: 'Bus B',
+    location: 'Westside Food Bank'
+  },
+  { 
+    id: 5,
+    date: '2025-01-17', 
+    employee: 'james', 
+    title: 'Board Meeting', 
+    time: '11:00 AM',
+    bus: 'No Bus',
+    location: 'Black Heart Association HQ'
+  },
+  { 
+    id: 6,
+    date: '2025-01-18', 
+    employee: 'luna', 
+    title: 'Youth Program Workshop', 
+    time: '1:00 PM',
+    bus: 'Bus A',
+    location: 'Eastside Community Center'
+  },
+  { 
+    id: 7,
+    date: '2025-01-18', 
+    employee: 'marcus', 
+    title: 'Emergency Response Training', 
+    time: '4:00 PM',
+    bus: 'Bus B',
+    location: 'Fire Station #3'
+  },
+  { 
+    id: 8,
+    date: '2025-01-20', 
+    employee: 'sophia', 
+    title: 'Donor Appreciation Event', 
+    time: '9:30 AM',
+    bus: 'Bus A',
+    location: 'Grand Hotel Ballroom'
+  },
+  { 
+    id: 9,
+    date: '2025-01-21', 
+    employee: 'david', 
+    title: 'Homeless Shelter Visit', 
+    time: '2:30 PM',
+    bus: 'Bus B',
+    location: 'Hope Shelter'
+  },
+  { 
+    id: 10,
+    date: '2025-01-22', 
+    employee: 'elena', 
+    title: 'Senior Care Program', 
+    time: '10:30 AM',
+    bus: 'Bus A',
+    location: 'Golden Years Retirement Home'
+  },
+  { 
+    id: 11,
+    date: '2025-01-23', 
+    employee: 'james', 
+    title: 'Medical Mission Planning', 
+    time: '3:30 PM',
+    bus: 'No Bus',
+    location: 'Black Heart Association HQ'
+  },
+  { 
+    id: 12,
+    date: '2025-01-24', 
+    employee: 'luna', 
+    title: 'Community Health Fair', 
+    time: '11:30 AM',
+    bus: 'Bus B',
+    location: 'Central Plaza'
+  },
 ];
 
 export default function Calendar() {
   const [currentDate, setCurrentDate] = useState(new Date(2025, 0, 1)); // January 2025
   const [selectedEmployee, setSelectedEmployee] = useState('all');
   const [isDarkMode, setIsDarkMode] = useState(false);
+  const [hoveredDay, setHoveredDay] = useState(null);
+
+  const [events, setEvents] = useState(mockEvents);
+  const [selectedDate, setSelectedDate] = useState(null);
+  const [selectedEvent, setSelectedEvent] = useState(null);
+  const [showEventModal, setShowEventModal] = useState(false);
+  const [isEditing, setIsEditing] = useState(false);
+
+
 
   // Toggle dark mode
   const toggleDarkMode = () => {
@@ -247,7 +354,7 @@ export default function Calendar() {
   };
 
   const getEventsForDate = (dateStr) => {
-    return mockEvents.filter(event => {
+    return events.filter(event => {
       if (selectedEmployee === 'all') {
         return event.date === dateStr;
       }
@@ -267,6 +374,65 @@ export default function Calendar() {
   const nextMonth = () => {
     setCurrentDate(new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 1));
   };
+
+  // Event management functions
+  const handleDateClick = (dateStr) => {
+    setSelectedDate(dateStr);
+    setSelectedEvent(null);
+    setIsEditing(false);
+    setShowEventModal(true);
+  };
+
+  const handleEventClick = (event, e) => {
+    e.stopPropagation(); // Prevent date click
+    setSelectedEvent(event);
+    setSelectedDate(event.date);
+    setIsEditing(true);
+    setShowEventModal(true);
+  };
+
+  const handleSaveEvent = (eventData) => {
+    if (isEditing && selectedEvent) {
+      // Update existing event
+      setEvents(prevEvents => 
+        prevEvents.map(event => 
+          event.id === selectedEvent.id 
+            ? { ...event, ...eventData }
+            : event
+        )
+      );
+    } else {
+      // Create new event
+      const newEvent = {
+        id: Date.now(), // Simple ID generation
+        ...eventData,
+        date: selectedDate
+      };
+      setEvents(prevEvents => [...prevEvents, newEvent]);
+    }
+    setShowEventModal(false);
+    setSelectedEvent(null);
+    setSelectedDate(null);
+  };
+
+  const handleDeleteEvent = () => {
+    if (selectedEvent) {
+      setEvents(prevEvents => 
+        prevEvents.filter(event => event.id !== selectedEvent.id)
+      );
+      setShowEventModal(false);
+      setSelectedEvent(null);
+      setSelectedDate(null);
+    }
+  };
+
+  const handleCloseModal = () => {
+    setShowEventModal(false);
+    setSelectedEvent(null);
+    setSelectedDate(null);
+    setIsEditing(false);
+  };
+
 
   const daysInMonth = getDaysInMonth(currentDate);
   const firstDayOfMonth = getFirstDayOfMonth(currentDate);
@@ -309,6 +475,258 @@ export default function Calendar() {
   const subtitleStyles = {
     color: 'var(--muted-foreground)',
     margin: '0.25rem 0 0 0'
+  };
+
+  // Event Modal Component
+  const EventModal = () => {
+    const [formData, setFormData] = useState({
+      title: selectedEvent?.title || '',
+      employee: selectedEvent?.employee || 'marcus',
+      time: selectedEvent?.time || '9:00 AM',
+      bus: selectedEvent?.bus || 'Bus A',
+      location: selectedEvent?.location || ''
+    });
+
+    const handleInputChange = (field, value) => {
+      setFormData(prev => ({ ...prev, [field]: value }));
+    };
+
+    const handleSubmit = (e) => {
+      e.preventDefault();
+      if (formData.title.trim() && formData.employee && formData.time && formData.bus && formData.location.trim()) {
+        handleSaveEvent(formData);
+      }
+    };
+
+    if (!showEventModal) return null;
+
+    return (
+      <div style={{
+        position: 'fixed',
+        top: 0,
+        left: 0,
+        right: 0,
+        bottom: 0,
+        backgroundColor: '#000000',
+        opacity: 0.9,
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        zIndex: 1000
+      }}>
+        <div style={{
+          backgroundColor: '#ffffff',
+          border: '3px solid #e5e7eb',
+          borderRadius: '12px',
+          padding: '2rem',
+          width: '90%',
+          maxWidth: '500px',
+          boxShadow: '0 25px 50px rgba(0, 0, 0, 0.6)',
+          position: 'relative'
+        }}>
+          <div style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            marginBottom: '1.5rem'
+          }}>
+            <h3 style={{
+              fontSize: '1.25rem',
+              fontWeight: 'var(--font-weight-medium)',
+              color: '#1f2937',
+              margin: 0
+            }}>
+              {isEditing ? 'Edit Event' : 'Add New Event'}
+            </h3>
+            <button
+              onClick={handleCloseModal}
+              style={{
+                background: 'none',
+                border: 'none',
+                fontSize: '1.5rem',
+                cursor: 'pointer',
+                color: '#6b7280'
+              }}
+            >
+              ×
+            </button>
+          </div>
+
+          <form onSubmit={handleSubmit}>
+            <div style={{ marginBottom: '1rem' }}>
+              <label style={{
+                display: 'block',
+                marginBottom: '0.5rem',
+                fontSize: '0.875rem',
+                fontWeight: 'var(--font-weight-medium)',
+                color: '#1f2937'
+              }}>
+                Event Name *
+              </label>
+              <input
+                type="text"
+                value={formData.title}
+                onChange={(e) => handleInputChange('title', e.target.value)}
+                style={{
+                  width: '100%',
+                  padding: '0.75rem',
+                  border: '1px solid var(--border)',
+                  borderRadius: 'var(--radius)',
+                  backgroundColor: 'var(--background)',
+                  color: '#1f2937',
+                  fontSize: 'var(--font-size)'
+                }}
+                placeholder="Enter event name"
+                required
+              />
+            </div>
+
+            <div style={{ marginBottom: '1rem' }}>
+              <label style={{
+                display: 'block',
+                marginBottom: '0.5rem',
+                fontSize: '0.875rem',
+                fontWeight: 'var(--font-weight-medium)',
+                color: '#1f2937'
+              }}>
+                Employee *
+              </label>
+              <select
+                value={formData.employee}
+                onChange={(e) => handleInputChange('employee', e.target.value)}
+                style={{
+                  width: '100%',
+                  padding: '0.75rem',
+                  border: '1px solid var(--border)',
+                  borderRadius: 'var(--radius)',
+                  backgroundColor: 'var(--background)',
+                  color: '#1f2937',
+                  fontSize: 'var(--font-size)'
+                }}
+                required
+              >
+                {employees.slice(1).map(emp => (
+                  <option key={emp.id} value={emp.id}>{emp.name}</option>
+                ))}
+              </select>
+            </div>
+
+            <div style={{ marginBottom: '1rem' }}>
+              <label style={{
+                display: 'block',
+                marginBottom: '0.5rem',
+                fontSize: '0.875rem',
+                fontWeight: 'var(--font-weight-medium)',
+                color: '#1f2937'
+              }}>
+                Time *
+              </label>
+              <input
+                type="time"
+                value={formData.time}
+                onChange={(e) => handleInputChange('time', e.target.value)}
+                style={{
+                  width: '100%',
+                  padding: '0.75rem',
+                  border: '1px solid var(--border)',
+                  borderRadius: 'var(--radius)',
+                  backgroundColor: 'var(--background)',
+                  color: '#1f2937',
+                  fontSize: 'var(--font-size)'
+                }}
+                required
+              />
+            </div>
+
+            <div style={{ marginBottom: '1rem' }}>
+              <label style={{
+                display: 'block',
+                marginBottom: '0.5rem',
+                fontSize: '0.875rem',
+                fontWeight: 'var(--font-weight-medium)',
+                color: '#1f2937'
+              }}>
+                Bus *
+              </label>
+              <select
+                value={formData.bus}
+                onChange={(e) => handleInputChange('bus', e.target.value)}
+                style={{
+                  width: '100%',
+                  padding: '0.75rem',
+                  border: '1px solid var(--border)',
+                  borderRadius: 'var(--radius)',
+                  backgroundColor: 'var(--background)',
+                  color: '#1f2937',
+                  fontSize: 'var(--font-size)'
+                }}
+                required
+              >
+                <option value="Bus A">Bus A</option>
+                <option value="Bus B">Bus B</option>
+                <option value="No Bus">No Bus</option>
+              </select>
+            </div>
+
+            <div style={{ marginBottom: '1.5rem' }}>
+              <label style={{
+                display: 'block',
+                marginBottom: '0.5rem',
+                fontSize: '0.875rem',
+                fontWeight: 'var(--font-weight-medium)',
+                color: '#1f2937'
+              }}>
+                Location *
+              </label>
+              <input
+                type="text"
+                value={formData.location}
+                onChange={(e) => handleInputChange('location', e.target.value)}
+                style={{
+                  width: '100%',
+                  padding: '0.75rem',
+                  border: '1px solid var(--border)',
+                  borderRadius: 'var(--radius)',
+                  backgroundColor: 'var(--background)',
+                  color: '#1f2937',
+                  fontSize: 'var(--font-size)'
+                }}
+                placeholder="Enter location"
+                required
+              />
+            </div>
+
+            <div style={{
+              display: 'flex',
+              gap: '1rem',
+              justifyContent: 'flex-end'
+            }}>
+              {isEditing && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={handleDeleteEvent}
+                  style={{ 
+                    backgroundColor: '#dc2626', 
+                    color: 'white', 
+                    borderColor: '#dc2626',
+                    fontWeight: '500'
+                  }}
+                >
+                  Delete
+                </Button>
+              )}
+              <Button type="button" variant="outline" onClick={handleCloseModal}>
+                Cancel
+              </Button>
+              <Button type="submit">
+                {isEditing ? 'Update Event' : 'Create Event'}
+              </Button>
+            </div>
+          </form>
+        </div>
+      </div>
+    );
   };
 
   return (
@@ -370,7 +788,7 @@ export default function Calendar() {
               <h2 style={{
                 fontSize: '1.875rem',
                 fontWeight: 'var(--font-weight-medium)',
-                color: 'var(--foreground)',
+                color: '#1f2937',
                 margin: 0
               }}>
                 {monthNames[currentDate.getMonth()]} {currentDate.getFullYear()}
@@ -398,7 +816,7 @@ export default function Calendar() {
                 marginBottom: '0.75rem',
                 fontSize: '1rem',
                 fontWeight: 'var(--font-weight-medium)',
-                color: 'var(--foreground)'
+                color: '#1f2937'
               }}>Employee Color Legend</h3>
               <div style={{
                 display: 'flex',
@@ -420,7 +838,7 @@ export default function Calendar() {
                     }} />
                     <span style={{
                       fontSize: '0.875rem',
-                      color: 'var(--foreground)'
+                      color: '#1f2937'
                     }}>{employee.name}</span>
                   </div>
                 ))}
@@ -485,20 +903,14 @@ export default function Calendar() {
                       borderRight: '1px solid var(--border)',
                       borderBottom: '1px solid var(--border)',
                       padding: '0.5rem',
-                      backgroundColor: isToday ? 'rgba(3, 2, 19, 0.05)' : 'var(--card)',
+                      backgroundColor: isToday ? 'rgba(3, 2, 19, 0.05)' : 
+                                    hoveredDay === day ? 'var(--accent)' : 'var(--card)',
                       transition: 'background-color 0.2s ease',
                       cursor: 'pointer'
                     }}
-                    onMouseEnter={(e) => {
-                      if (!isToday) {
-                        e.target.style.backgroundColor = 'var(--accent)';
-                      }
-                    }}
-                    onMouseLeave={(e) => {
-                      if (!isToday) {
-                        e.target.style.backgroundColor = 'var(--card)';
-                      }
-                    }}
+                    onMouseEnter={() => setHoveredDay(day)}
+                    onMouseLeave={() => setHoveredDay(null)}
+                    onClick={() => handleDateClick(dateStr)}
                   >
                     <div style={{
                       fontSize: '0.875rem',
@@ -517,27 +929,29 @@ export default function Calendar() {
                             padding: '0.25rem',
                             borderRadius: 'var(--radius-sm)',
                             color: 'white',
-                            backgroundColor: event.employee === 'john' ? '#3b82f6' :
-                                          event.employee === 'sarah' ? '#10b981' :
-                                          event.employee === 'mike' ? '#8b5cf6' :
-                                          event.employee === 'emma' ? '#f59e0b' :
-                                          event.employee === 'alex' ? '#ef4444' :
-                                          event.employee === 'lisa' ? '#ec4899' : '#6b7280',
+                            backgroundColor: event.employee === 'marcus' ? '#3b82f6' :
+                                          event.employee === 'sophia' ? '#10b981' :
+                                          event.employee === 'david' ? '#8b5cf6' :
+                                          event.employee === 'elena' ? '#f59e0b' :
+                                          event.employee === 'james' ? '#ef4444' :
+                                          event.employee === 'luna' ? '#ec4899' : '#6b7280',
                             overflow: 'hidden',
                             textOverflow: 'ellipsis',
-                            whiteSpace: 'nowrap'
+                            whiteSpace: 'nowrap',
+                            cursor: 'pointer'
                           }}
-                          title={`${event.title} - ${event.time}`}
+                          title={`${event.title} - ${event.time} - ${event.location}`}
+                          onClick={(e) => handleEventClick(event, e)}
                         >
                           <div style={{ fontWeight: 'var(--font-weight-medium)' }}>{event.title}</div>
                           <div style={{ opacity: 0.9 }}>{event.time}</div>
                         </div>
                       ))}
-                      {events.length > 3 && (
-                        <Badge variant="secondary" style={{ fontSize: '0.75rem' }}>
-                          +{events.length - 3} more
-                        </Badge>
-                      )}
+                        {events.length > 3 && (
+                          <Badge variant="secondary" style={{ fontSize: '0.75rem' }}>
+                            +{events.length - 3} more
+                          </Badge>
+                        )}
                     </div>
                   </div>
                 );
@@ -546,6 +960,9 @@ export default function Calendar() {
           </div>
         </div>
       </main>
+      
+      {/* Event Modal */}
+      <EventModal />
     </div>
   );
 }
