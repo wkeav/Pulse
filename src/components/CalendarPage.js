@@ -48,7 +48,7 @@ const Button = ({ children, onClick, variant = 'default', size = 'default', clas
   );
 };
 
-// Working dropdown/select menu 
+// Dropdown/select menu 
 const Select = ({ children, value, onValueChange, ...props }) => {
   const [isOpen, setIsOpen] = useState(false);
 
@@ -82,6 +82,7 @@ const Select = ({ children, value, onValueChange, ...props }) => {
   );
 };
 
+// Open/close the dropdown of employees 
 const SelectTrigger = ({ children, className = '', isOpen, ...props }) => {
   const styles = {
     padding: '0.5rem 1rem',
@@ -277,8 +278,6 @@ const employees = [
   { id: 'luna', name: 'Luna Martinez', color: 'bg-pink-500' },
 ];
 
-// Mock events/appointments
-// Mock events/appointments for Black Heart Association
 const mockEvents = [
   { 
     id: 1,
@@ -501,7 +500,9 @@ export default function Calendar() {
     }
   };
 
-  const handleCloseModal = () => {
+  const handleCloseModal = (e) => {
+    e?.preventDefault();
+    e?.stopPropagation();
     setShowEventModal(false);
     setSelectedEvent(null);
     setSelectedDate(null);
@@ -562,6 +563,23 @@ export default function Calendar() {
       location: selectedEvent?.location || ''
     });
 
+
+    // Add escape key handler
+    React.useEffect(() => {
+      const handleEscape = (e) => {
+        if (e.key === 'Escape') {
+          handleCloseModal();
+        }
+      };
+      
+      if (showEventModal) {
+        document.addEventListener('keydown', handleEscape);
+        return () => {
+          document.removeEventListener('keydown', handleEscape);
+        };
+      }
+    }, [showEventModal]);
+
     const handleInputChange = (field, value) => {
       setFormData(prev => ({ ...prev, [field]: value }));
     };
@@ -575,30 +593,36 @@ export default function Calendar() {
 
     if (!showEventModal) return null;
 
+// HTML FORMAT 
     return (
-      <div style={{
-        position: 'fixed',
-        top: 0,
-        left: 0,
-        right: 0,
-        bottom: 0,
-        backgroundColor: '#000000',
-        opacity: 0.9,
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        zIndex: 1000
-      }}>
-        <div style={{
-          backgroundColor: '#ffffff',
-          border: '3px solid #e5e7eb',
-          borderRadius: '12px',
-          padding: '2rem',
-          width: '90%',
-          maxWidth: '500px',
-          boxShadow: '0 25px 50px rgba(0, 0, 0, 0.6)',
-          position: 'relative'
-        }}>
+      <div 
+        style={{
+          position: 'fixed',
+          top: 0,
+          left: 0,
+          right: 0,
+          bottom: 0,
+          backgroundColor: 'transparent',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          zIndex: 1000
+        }}
+        onClick={handleCloseModal}
+      >
+        <div 
+          style={{
+            backgroundColor: '#ffffff',
+            border: '3px solid #e5e7eb',
+            borderRadius: '12px',
+            padding: '2rem',
+            width: '90%',
+            maxWidth: '500px',
+            boxShadow: '0 25px 50px rgba(0, 0, 0, 0.6)',
+            position: 'relative'
+          }}
+          onClick={(e) => e.stopPropagation()}
+        >
           <div style={{
             display: 'flex',
             justifyContent: 'space-between',
@@ -810,8 +834,8 @@ export default function Calendar() {
       <header style={headerStyles}>
         <div style={flexBetweenStyles}>
           <div>
-            <h1 style={titleStyles}>TechCorp Solutions</h1>
-            <p style={subtitleStyles}>Employee Calendar System</p>
+            {/* <h1 style={titleStyles}>TechCorp Solutions</h1>
+            <p style={subtitleStyles}>Employee Calendar System</p> */}
           </div>
           <div style={flexCenterStyles}>
             <Users style={{ color: 'var(--muted-foreground)' }} />
