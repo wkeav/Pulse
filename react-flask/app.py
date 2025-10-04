@@ -4,6 +4,8 @@ import requests
 import os
 import httpx
 import json
+import numpy as np
+import pandas as pd
 from dotenv import load_dotenv
 
 # Load environment variables
@@ -193,6 +195,47 @@ def county_news():
         "county": county,
         "news": news
     })
+    
+@app.get("/api/food-desert")
+def food_desert():
+    df = pd.read_csv("FoodAccessResearchAtlasData2019.csv")
+    def access_points(row):
+        points = 0
+        if row['LILATracts_halfAnd10'] == 1:
+            points += 1
+        if row['LILATracts_1And10'] == 1:
+            points += 2
+        if row['LILATracts_1And20'] == 1:
+            points += 3
+        return points
+
+    df['AccessPoints'] = df.apply(access_points, axis=1)
+    df['LowIncomeMultiplier'] = df['LowIncomeTracts']
+    df['AccessScore'] = df['AccessPoints'] * df['LowIncomeMultiplier']
+    df['AccessScore'] += df['HUNVFlag']
+    df['SeverityScoreRaw'] = df['AccessScore'] * (1 + df['PovertyRate'])
+    min_score = df['SeverityScoreRaw'].min()
+    max_score = df['SeverityScoreRaw'].max()
+    df['SeverityScore'] = (df['SeverityScoreRaw'] - min_score) / (max_score - min_score)
+    def severity_level(score):
+        if score < 0.2:
+            return "Low"
+        elif score < 0.4:
+            return "Moderate"
+        elif score < 0.6:
+            return "Elevated"
+        elif score < 0.8:
+            return "High"
+        else:
+            return "Very High"
+
+    df['SeverityLevel'] = df['SeverityScore'].apply(severity_level)
+    df['SeverityScore'] = df['SeverityScore'].replace([np.nan, np.inf, -np.inf], 0)
+
+    df[['CensusTract', 'SeverityScore', 'SeverityLevel']].to_csv("food_desert_severity.csv", index=False)
+
+    result = df[df['SeverityLevel'] != "Low"][['CensusTract', 'SeverityScore', 'SeverityLevel']].to_dict(orient='records')
+    return jsonify(food_desert_severity=result)
 
 
 if __name__ == "__main__":
