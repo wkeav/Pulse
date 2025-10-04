@@ -258,3 +258,7 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ## Authors
 - **Astra** - [wkeav](https://github.com/wkeav)
+  
+
+---
+Created by Team 34 - Code For Good 2025
