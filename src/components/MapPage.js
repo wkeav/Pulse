@@ -175,7 +175,6 @@ function MapPage() {
 
       const batchSize = 1000;
       const allTractFeatures = [];
-      let batchesFetched = 0;
 
       // Build a lookup for severity by GeoID
       const severityLookup = {};
@@ -244,24 +243,31 @@ function MapPage() {
         .then(data => {
           if (data.features) {
             const decorated = data.features.map(feature => {
-              const geoid = feature.properties.GEOID;
-              const tractSeverity = severityLookup[geoid];
-              let tractMUA = muaTractLookup[geoid] || muaCountyLookup[geoid.slice(0,5)];
-              let fillColor = "#cccccc";
+            const geoid = feature.properties.GEOID;
+            const tractSeverity = severityLookup[geoid];
+            let tractMUA = muaTractLookup[geoid] || muaCountyLookup[geoid.slice(0,5)];
+            let fillColor = "#cccccc";
 
-              if (tractSeverity && tractMUA) {
-                fillColor = blendColors(severityColor(tractSeverity), muaColor(tractMUA));
-              } else if (tractSeverity) {
-                fillColor = severityColor(tractSeverity);
-              } else if (tractMUA) {
-                fillColor = muaColor(tractMUA);
+            if (tractSeverity && tractMUA) {
+              fillColor = blendColors(severityColor(tractSeverity), muaColor(tractMUA));
+            } else if (tractSeverity) {
+              fillColor = severityColor(tractSeverity);
+            } else if (tractMUA) {
+              fillColor = muaColor(tractMUA);
+            }
+
+            return {
+              type: feature.type,
+              geometry: feature.geometry,
+              properties: {
+                GEOID: geoid,
+                _fillColor: fillColor
               }
+            };
+          });
+          
+          setTractData(prev => [...prev, ...decorated]);
 
-              return { ...feature, properties: { ...feature.properties, _fillColor: fillColor } };
-            });
-
-            // Append this batch to state
-            setTractData(prev => [...prev, ...decorated]);
           }
         })
     .catch(err => console.error(err));
