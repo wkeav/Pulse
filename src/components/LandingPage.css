@@ -76,16 +76,70 @@
   margin: 0;
 }
 
+/* Metrics Display Styles */
+.metrics-display {
+  text-align: center;
+}
+
+.metrics-summary {
+  display: flex;
+  justify-content: center;
+  gap: 3rem;
+  margin-bottom: 2rem;
+}
+
+.metric-item {
+  text-align: center;
+}
+
+.metric-number {
+  font-size: 3rem;
+  font-weight: 700;
+  color: #ffffff;
+  margin-bottom: 0.5rem;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.metric-label {
+  font-size: 1.1rem;
+  color: #ffffff;
+  opacity: 0.9;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.chart-container {
+  margin: 2rem 0;
+  padding: 1rem;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  backdrop-filter: blur(10px);
+}
+
+.month-info {
+  margin-top: 1.5rem;
+}
+
+.month-info p {
+  font-size: 1rem;
+  color: #ffffff;
+  opacity: 0.8;
+  margin: 0;
+  font-style: italic;
+}
+
 @media (max-width: 768px) {
-  .mission-card {
-    padding: 40px 30px;
+  .metrics-summary {
+    flex-direction: column;
+    gap: 1.5rem;
   }
   
-  .mission-card h2 {
-    font-size: 2rem;
+  .metric-number {
+    font-size: 2.5rem;
   }
   
-  .mission-card p {
-    font-size: 1rem;
+  .chart-container {
+    margin: 1.5rem 0;
+    padding: 0.5rem;
   }
 }
