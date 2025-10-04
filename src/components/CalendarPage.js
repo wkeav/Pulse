@@ -393,7 +393,7 @@ const mockEvents = [
 // Main function of calendar 
 
 export default function Calendar() {
-  const [currentDate, setCurrentDate] = useState(new Date(2025, 0, 1)); // January 2025
+  const [currentDate, setCurrentDate] = useState(new Date()); // Current date
   const [selectedEmployee, setSelectedEmployee] = useState('all');
   const [isDarkMode, setIsDarkMode] = useState(false);
   const [hoveredDay, setHoveredDay] = useState(null);
@@ -444,6 +444,10 @@ export default function Calendar() {
 
   const nextMonth = () => {
     setCurrentDate(new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 1));
+  };
+
+  const goToToday = () => {
+    setCurrentDate(new Date());
   };
 
   // Event management functions
@@ -854,25 +858,51 @@ export default function Calendar() {
       <main style={{ padding: '1.5rem' }}>
         <div style={{ maxWidth: '80rem', margin: '0 auto' }}>
           {/* Calendar Header */}
-          <div style={{ ...flexBetweenStyles, marginBottom: '1.5rem' }}>
-            <div style={flexCenterStyles}>
+          <div style={{ marginBottom: '1.5rem' }}>
+            <div style={{ ...flexCenterStyles, marginBottom: '0.5rem' }}>
+              <Button variant="outline" size="sm" onClick={prevMonth}>
+                <ChevronLeft />
+              </Button>
               <h2 style={{
                 fontSize: '1.875rem',
                 fontWeight: 'var(--font-weight-medium)',
                 color: '#1f2937',
-                margin: 0
+                margin: '0 1rem'
               }}>
                 {monthNames[currentDate.getMonth()]} {currentDate.getFullYear()}
               </h2>
-            </div>
-            <div style={{ ...flexCenterStyles, gap: '0.5rem' }}>
-              <Button variant="outline" size="sm" onClick={prevMonth}>
-                <ChevronLeft />
-              </Button>
               <Button variant="outline" size="sm" onClick={nextMonth}>
                 <ChevronRight />
               </Button>
             </div>
+          </div>
+
+          {/* Today Button */}
+          <div style={{ display: 'flex', justifyContent: 'flex-start', marginBottom: '1.5rem' }}>
+            <button
+              onClick={goToToday}
+              style={{
+                padding: '0.25rem 0.75rem',
+                border: '2px solid #000000',
+                backgroundColor: 'transparent',
+                color: '#000000',
+                borderRadius: '4px',
+                fontSize: '0.875rem',
+                fontWeight: '500',
+                cursor: 'pointer',
+                transition: 'all 0.2s ease'
+              }}
+              onMouseEnter={(e) => {
+                e.target.style.backgroundColor = '#000000';
+                e.target.style.color = '#ffffff';
+              }}
+              onMouseLeave={(e) => {
+                e.target.style.backgroundColor = 'transparent';
+                e.target.style.color = '#000000';
+              }}
+            >
+              Today
+            </button>
           </div>
 
           {/* Legend */}
@@ -964,7 +994,10 @@ export default function Calendar() {
                 const day = index + 1;
                 const dateStr = formatDate(currentDate.getFullYear(), currentDate.getMonth(), day);
                 const events = getEventsForDate(dateStr);
-                const isToday = new Date().toDateString() === new Date(currentDate.getFullYear(), currentDate.getMonth(), day).toDateString();
+                const today = new Date();
+                const isToday = today.getFullYear() === currentDate.getFullYear() && 
+                               today.getMonth() === currentDate.getMonth() && 
+                               today.getDate() === day;
 
                 return (
                   <div
@@ -974,10 +1007,11 @@ export default function Calendar() {
                       borderRight: '1px solid var(--border)',
                       borderBottom: '1px solid var(--border)',
                       padding: '0.5rem',
-                      backgroundColor: isToday ? 'rgba(3, 2, 19, 0.05)' : 
+                      backgroundColor: isToday ? '#e3f2fd' : 
                                     hoveredDay === day ? 'var(--accent)' : 'var(--card)',
                       transition: 'background-color 0.2s ease',
-                      cursor: 'pointer'
+                      cursor: 'pointer',
+                      position: 'relative'
                     }}
                     onMouseEnter={() => setHoveredDay(day)}
                     onMouseLeave={() => setHoveredDay(null)}
@@ -985,9 +1019,17 @@ export default function Calendar() {
                   >
                     <div style={{
                       fontSize: '0.875rem',
-                      fontWeight: 'var(--font-weight-medium)',
+                      fontWeight: isToday ? 'bold' : 'var(--font-weight-medium)',
                       marginBottom: '0.5rem',
-                      color: isToday ? 'var(--primary)' : 'var(--foreground)'
+                      color: isToday ? '#1976d2' : 'var(--foreground)',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      width: '1.5rem',
+                      height: '1.5rem',
+                      borderRadius: '50%',
+                      backgroundColor: isToday ? '#1976d2' : 'transparent',
+                      color: isToday ? 'white' : 'var(--foreground)'
                     }}>
                       {day}
                     </div>
