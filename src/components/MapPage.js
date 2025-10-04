@@ -47,7 +47,7 @@ function MapPage() {
   const [isMobile, setIsMobile] = useState(false);
   const [mapWidth, setMapWidth] = useState(60); // percentage
   const [foodDesertData, setFoodDesertData] = useState(null);
-  const [countiesData, setCountiesData] = useState([]);
+  const [tractData, setTractData] = useState([]);
   const [isResizing, setIsResizing] = useState(false);
   const containerRef = useRef(null);
 
@@ -107,7 +107,27 @@ function MapPage() {
       const batchSize = 1000;
       const allTractFeatures = [];
       let batchesFetched = 0;
+      // Build a lookup for severity by CensusTract
+      const severityLookup = {};
+      foodDesertData.forEach(fd => {
+        severityLookup[fd.CensusTract] = fd.SeverityLevel;
+      });
 
+      // Helper to get color based on severity
+      const severityColor = (level) => {
+        switch (level) {
+            case "Moderate": return "#ff9999"; // light red
+            case "Elevated": return "#ff4d4d"; // medium red
+            case "High": return "#ff1a1a"; // strong red
+            case "Very High": return "#b20000"; // dark red
+          default: return "#cccccc"; // default gray
+        }
+      };
+
+      // Override tractData rendering style based on severity
+      // This is used in the GeoJSON style prop below
+      MapPage.severityColor = severityColor;
+      MapPage.severityLookup = severityLookup;
       for (let i = 0; i < geoids.length; i += batchSize) {
         const batchGeoids = geoids.slice(i, i + batchSize);
         const whereClause = `GEOID IN ('${batchGeoids.join("','")}')`;
@@ -121,7 +141,7 @@ function MapPage() {
         }
         batchesFetched++;
         if (batchesFetched === Math.ceil(geoids.length / batchSize)) {
-          setCountiesData(allTractFeatures);
+          setTractData(allTractFeatures);
         }
           })
           .catch(err => console.error("Error fetching census tract data:", err));
@@ -202,15 +222,19 @@ function MapPage() {
             </Circle>
           ))}
 
-          {countiesData.map((feature, idx) => (
+          {tractData.map((feature, idx) => (
                 <GeoJSON
                   key={idx}
                   data={feature}
-                  style={{
-                  color: "red",
-                  weight: 2,
-                  fillColor: "orange",
-                  fillOpacity: 0.3,
+                  style={() => {
+                  const geoid = feature.properties.GEOID;
+                  const severity = MapPage.severityLookup?.[geoid];
+                  return {
+                    color: "#333",
+                    weight: 1,
+                    fillColor: MapPage.severityColor?.(severity),
+                    fillOpacity: 0.5,
+                  };
                   }}
                 />
           ))}
