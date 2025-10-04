@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from "react";
-import { MapContainer, TileLayer, Circle, Tooltip } from "react-leaflet";
+import { MapContainer, TileLayer, Circle, Tooltip, GeoJSON } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import NewsModal from "./NewsModal";
 import ChatComponent from "./ChatComponent";
@@ -46,6 +46,8 @@ function MapPage() {
   const [selectedState, setSelectedState] = useState(null);
   const [isMobile, setIsMobile] = useState(false);
   const [mapWidth, setMapWidth] = useState(60); // percentage
+  const [foodDesertData, setFoodDesertData] = useState(null);
+  const [tractData, setTractData] = useState([]);
   const [isResizing, setIsResizing] = useState(false);
   const containerRef = useRef(null);
 
@@ -57,6 +59,13 @@ function MapPage() {
     
     checkMobile();
     window.addEventListener('resize', checkMobile);
+
+     // Fetch food desert data
+    fetch("http://localhost:3000/api/food-desert")
+      .then(async res => await res.json())  
+      .then(data => {
+        setFoodDesertData(data.food_desert_severity);
+      });
     
     return () => window.removeEventListener('resize', checkMobile);
   }, []);
@@ -91,20 +100,79 @@ function MapPage() {
     };
   }, [isResizing]);
 
-  const fetchNews = (state, county = null) => {
-    fetch("http://localhost:3000/api/county-news", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ state, county }),
-    })
-      .then((res) => res.json())
-      .then((data) => {
-        setModalArticles(data.news);
-        setModalVisible(true);
-      })
-      .catch((err) => {
-        console.error("Error fetching news:", err);
+  useEffect(() => {
+    if (foodDesertData && Array.isArray(foodDesertData)) {
+      // Build a batch query for census tracts based on foodDesert GEOIDs
+      const geoids = foodDesertData.map(fd => fd.CensusTract).filter(Boolean);
+      const batchSize = 1000;
+      const allTractFeatures = [];
+      let batchesFetched = 0;
+      // Build a lookup for severity by CensusTract
+      const severityLookup = {};
+      foodDesertData.forEach(fd => {
+        severityLookup[fd.CensusTract] = fd.SeverityLevel;
       });
+
+      // Helper to get color based on severity
+      const severityColor = (level) => {
+        switch (level) {
+            case "Moderate": return "#ff9999"; // light red
+            case "Elevated": return "#ff4d4d"; // medium red
+            case "High": return "#ff1a1a"; // strong red
+            case "Very High": return "#b20000"; // dark red
+          default: return "#cccccc"; // default gray
+        }
+      };
+
+      // Override tractData rendering style based on severity
+      // This is used in the GeoJSON style prop below
+      MapPage.severityColor = severityColor;
+      MapPage.severityLookup = severityLookup;
+      for (let i = 0; i < geoids.length; i += batchSize) {
+        const batchGeoids = geoids.slice(i, i + batchSize);
+        const whereClause = `GEOID IN ('${batchGeoids.join("','")}')`;
+        const url = `https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/Tracts_Blocks/MapServer/10/query?where=${encodeURIComponent(whereClause)}&outFields=*&f=geojson`;
+
+        fetch(url)
+          .then(res => res.json())
+          .then(data => {
+        if (data.features) {
+          allTractFeatures.push(...data.features);
+        }
+        batchesFetched++;
+        if (batchesFetched === Math.ceil(geoids.length / batchSize)) {
+          setTractData(allTractFeatures);
+        }
+          })
+          .catch(err => console.error("Error fetching census tract data:", err));
+      }
+    }
+  }, [foodDesertData]);
+
+  const fetchNews = async (state, county = null) => {
+    const urls = ["http://localhost:3000/api/county-news", "http://127.0.0.1:3000/api/county-news", "http://localhost:3000/api/county-news"];
+    
+    for (const url of urls) {
+      try {
+        const response = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ state, county }),
+        });
+        
+        if (response.ok) {
+          const data = await response.json();
+          setModalArticles(data.news);
+          setModalVisible(true);
+          return; // Success, exit the function
+        }
+      } catch (err) {
+        console.log(`Failed to fetch from ${url}, trying next...`);
+      }
+    }
+    
+    // If we get here, both URLs failed
+    console.error("Error fetching news from both localhost and 127.0.0.1");
   };
 
   return (
@@ -152,6 +220,23 @@ function MapPage() {
             >
               <Tooltip>{state.name}</Tooltip>
             </Circle>
+          ))}
+
+          {tractData.map((feature, idx) => (
+                <GeoJSON
+                  key={idx}
+                  data={feature}
+                  style={() => {
+                  const geoid = feature.properties.GEOID;
+                  const severity = MapPage.severityLookup?.[geoid];
+                  return {
+                    color: "#333",
+                    weight: 1,
+                    fillColor: MapPage.severityColor?.(severity),
+                    fillOpacity: 0.5,
+                  };
+                  }}
+                />
           ))}
 
           {selectedState &&
