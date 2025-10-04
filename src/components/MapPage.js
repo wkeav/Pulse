@@ -143,7 +143,7 @@ function MapPage() {
         if (score < 40) return "#99ccff";
         if (score < 50) return "#3399ff";
         if (score < 60) return "#0066cc";
-        if (score >= 60) return "#2600fcff";
+        if (score >= 60) return "#0037fcff";
         return "#cccccc";
       };
 
@@ -184,38 +184,31 @@ function MapPage() {
         const url = `https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/Tracts_Blocks/MapServer/10/query?where=${encodeURIComponent(whereClause)}&outFields=*&f=geojson`;
 
         fetch(url)
-          .then(res => res.json())
-          .then(data => {
-            if (data.features) {
-              allTractFeatures.push(...data.features);
-            }
-            batchesFetched++;
-            // After all batches fetched, do color lookup and set tractData
-            if (batchesFetched === Math.ceil(geoids.length / batchSize)) {
-              // Assign fillColor after all features are fetched
-              allTractFeatures.forEach(feature => {
-                const geoid = feature.properties.GEOID;
-                const tractSeverity = severityLookup[geoid];
-                let tractMUA = muaTractLookup[geoid];
-                if (!tractMUA) {
-                  const countyGEOID = geoid.slice(0, 5);
-                  tractMUA = muaCountyLookup[countyGEOID];
-                }
-  
-                let fillColor = "#cccccc";
-                if (tractSeverity && tractMUA) {
-                  fillColor = blendColors(severityColor(tractSeverity), muaColor(tractMUA));
-                } else if (tractSeverity) {
-                  fillColor = severityColor(tractSeverity);
-                } else if (tractMUA) {
-                  fillColor = muaColor(tractMUA);
-                }
-                feature.properties._fillColor = fillColor;
-              });
-              setTractData(allTractFeatures);
-            }
-          })
-          .catch(err => console.error("Error fetching census tract data:", err));
+        .then(res => res.json())
+        .then(data => {
+          if (data.features) {
+            const decorated = data.features.map(feature => {
+              const geoid = feature.properties.GEOID;
+              const tractSeverity = severityLookup[geoid];
+              let tractMUA = muaTractLookup[geoid] || muaCountyLookup[geoid.slice(0,5)];
+              let fillColor = "#cccccc";
+
+              if (tractSeverity && tractMUA) {
+                fillColor = blendColors(severityColor(tractSeverity), muaColor(tractMUA));
+              } else if (tractSeverity) {
+                fillColor = severityColor(tractSeverity);
+              } else if (tractMUA) {
+                fillColor = muaColor(tractMUA);
+              }
+
+              return { ...feature, properties: { ...feature.properties, _fillColor: fillColor } };
+            });
+
+            // Append this batch to state
+            setTractData(prev => [...prev, ...decorated]);
+          }
+        })
+    .catch(err => console.error(err));
       }
     }
   }, [foodDesertData, muaData]);
@@ -298,8 +291,6 @@ function MapPage() {
                   key={idx}
                   data={feature}
                   style={() => {
-                  const geoid = feature.properties.GEOID;
-                  const severity = MapPage.getTractFillColor?.[geoid];
                   return {
                     color: "#333",
                     weight: 1,

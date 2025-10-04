@@ -302,19 +302,9 @@ def food_desert():
 
 @app.get("/api/mua")
 def MUA():
-    url = "https://data.hrsa.gov/Muafind/find?state=TX&counties=&id="
-    response = requests.get(url)
-    data = response.json()
-    
-    filtered_data = []
-    for item in data:
-        geoid = item.get("Component_GEOID")
-        mua_score = item.get("MUA_SCORE")
-        filtered_data.append({
-            "GeoID": geoid,
-            "MUA_Score": mua_score # Ones that are 0 are specially designated
-        })
-    data = filtered_data
+    with open("mua_data.json", "r") as f:
+        data = json.load(f)
+
     return jsonify(mua_data=data)
 
 if __name__ == "__main__":
