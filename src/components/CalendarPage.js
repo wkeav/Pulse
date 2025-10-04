@@ -500,7 +500,9 @@ export default function Calendar() {
     }
   };
 
-  const handleCloseModal = () => {
+  const handleCloseModal = (e) => {
+    e?.preventDefault();
+    e?.stopPropagation();
     setShowEventModal(false);
     setSelectedEvent(null);
     setSelectedDate(null);
@@ -561,43 +563,22 @@ export default function Calendar() {
       location: selectedEvent?.location || ''
     });
 
-    // Drag functionality
-    const [isDragging, setIsDragging] = useState(false);
-    const [dragOffset, setDragOffset] = useState({ x: 0, y: 0 });
-    const [modalPosition, setModalPosition] = useState({ x: 0, y: 0 });
 
-    const handleMouseDown = (e) => {
-      setIsDragging(true);
-      const rect = e.currentTarget.getBoundingClientRect();
-      setDragOffset({
-        x: e.clientX - rect.left,
-        y: e.clientY - rect.top
-      });
-    };
-
-    const handleMouseMove = (e) => {
-      if (isDragging) {
-        setModalPosition({
-          x: e.clientX - dragOffset.x,
-          y: e.clientY - dragOffset.y
-        });
-      }
-    };
-
-    const handleMouseUp = () => {
-      setIsDragging(false);
-    };
-
+    // Add escape key handler
     React.useEffect(() => {
-      if (isDragging) {
-        document.addEventListener('mousemove', handleMouseMove);
-        document.addEventListener('mouseup', handleMouseUp);
+      const handleEscape = (e) => {
+        if (e.key === 'Escape') {
+          handleCloseModal();
+        }
+      };
+      
+      if (showEventModal) {
+        document.addEventListener('keydown', handleEscape);
         return () => {
-          document.removeEventListener('mousemove', handleMouseMove);
-          document.removeEventListener('mouseup', handleMouseUp);
+          document.removeEventListener('keydown', handleEscape);
         };
       }
-    }, [isDragging, dragOffset]);
+    }, [showEventModal]);
 
     const handleInputChange = (field, value) => {
       setFormData(prev => ({ ...prev, [field]: value }));
@@ -614,43 +595,40 @@ export default function Calendar() {
 
 // HTML FORMAT 
     return (
-      <div style={{
-        position: 'fixed',
-        top: 0,
-        left: 0,
-        right: 0,
-        bottom: 0,
-        backgroundColor: 'transparent',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        zIndex: 1000
-      }}>
-        <div style={{
-          backgroundColor: '#ffffff',
-          border: '3px solid #e5e7eb',
-          borderRadius: '12px',
-          padding: '2rem',
-          width: '90%',
-          maxWidth: '500px',
-          boxShadow: '0 25px 50px rgba(0, 0, 0, 0.6)',
-          position: 'absolute',
-          left: modalPosition.x || '50%',
-          top: modalPosition.y || '50%',
-          transform: modalPosition.x ? 'none' : 'translate(-50%, -50%)',
-          cursor: isDragging ? 'grabbing' : 'default'
-        }}>
-          <div 
-            style={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              marginBottom: '1.5rem',
-              cursor: 'grab',
-              userSelect: 'none'
-            }}
-            onMouseDown={handleMouseDown}
-          >
+      <div 
+        style={{
+          position: 'fixed',
+          top: 0,
+          left: 0,
+          right: 0,
+          bottom: 0,
+          backgroundColor: 'transparent',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          zIndex: 1000
+        }}
+        onClick={handleCloseModal}
+      >
+        <div 
+          style={{
+            backgroundColor: '#ffffff',
+            border: '3px solid #e5e7eb',
+            borderRadius: '12px',
+            padding: '2rem',
+            width: '90%',
+            maxWidth: '500px',
+            boxShadow: '0 25px 50px rgba(0, 0, 0, 0.6)',
+            position: 'relative'
+          }}
+          onClick={(e) => e.stopPropagation()}
+        >
+          <div style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            marginBottom: '1.5rem'
+          }}>
             <h3 style={{
               fontSize: '1.25rem',
               fontWeight: 'var(--font-weight-medium)',
