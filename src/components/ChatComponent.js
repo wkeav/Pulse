@@ -1,6 +1,22 @@
 import React, { useState, useRef, useEffect } from 'react';
 import ReactMarkdown from 'react-markdown';
 
+// Utility function to find a working URL
+const findWorkingUrl = async (urls, options = {}) => {
+  for (const url of urls) {
+    try {
+      const response = await fetch(url, options);
+      if (response.ok) {
+        console.log(`✅ Working URL found: ${url}`);
+        return { url, response };
+      }
+    } catch (error) {
+      console.log(`❌ Failed to fetch from ${url}:`, error.message);
+    }
+  }
+  throw new Error('No working URL found');
+};
+
 function ChatComponent() {
   const [messages, setMessages] = useState([]); // { type: 'user'|'assistant', content: string }
   const [input, setInput] = useState('');
@@ -37,7 +53,13 @@ function ChatComponent() {
     setController(aborter);
 
     try {
-      const response = await fetch('/api/chat', {
+      const chatUrls = [
+        "http://localhost:5000/api/chat",
+        "http://127.0.0.1:5000/api/chat",
+        "/api/chat"  // fallback
+      ];
+
+      const { response } = await findWorkingUrl(chatUrls, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ query: userMessage }),

@@ -154,7 +154,8 @@ httpx
     "react-dom": "^18.2.0",
     "react-leaflet": "^4.2.1",
     "react-router-dom": "^7.9.3",
-    "react-markdown": "^10.1.0"
+    "react-markdown": "^10.1.0",
+    "recharts": "^3.2.1"
   },
   "devDependencies": {
     "concurrently": "^8.2.2"
@@ -252,3 +253,15 @@ Streams AI responses for health policy and research questions.
 - **News**: NewsAPI for real-time health news
 - **Maps**: Leaflet.js for interactive mapping
 - **Styling**: CSS with responsive design and animations
+
+## License
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+
+## Authors
+- **Astra** - [wkeav](https://github.com/wkeav)
+- **Andre** - [drewoodward](https://github.com/drewoodward)
+- **Abigail** - [abigailzheng](https://github.com/abigailzheng)
+  
+
+---
+Created by Team 34 - Code For Good 2025

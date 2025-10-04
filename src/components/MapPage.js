@@ -1,9 +1,25 @@
 import React, { useState, useRef, useEffect } from "react";
-import { MapContainer, TileLayer, Circle, Tooltip, GeoJSON } from "react-leaflet";
+import { MapContainer, TileLayer, Circle, Tooltip, GeoJSON} from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import NewsModal from "./NewsModal";
 import ChatComponent from "./ChatComponent";
 import "./MapPage.css";
+
+// Utility function to find a working URL
+const findWorkingUrl = async (urls, options = {}) => {
+  for (const url of urls) {
+    try {
+      const response = await fetch(url, options);
+      if (response.ok) {
+        console.log(`✅ Working URL found: ${url}`);
+        return { url, response };
+      }
+    } catch (error) {
+      console.log(`❌ Failed to fetch from ${url}:`, error.message);
+    }
+  }
+  throw new Error('No working URL found');
+};
 
 /* sample states */
 const US_STATES = [
@@ -61,21 +77,61 @@ function MapPage() {
     checkMobile();
     window.addEventListener('resize', checkMobile);
 
-     // Fetch food desert data
-    fetch("http://localhost:3000/api/food-desert")
-      .then(async res => await res.json())  
-      .then(data => {
-        setFoodDesertData(data.food_desert_severity);
-      });
 
-    // Fetch MUA data
-    fetch("http://localhost:5000/api/mua")
-      .then(async res => await res.json())  
-      .then(data => {
-        setMuaData(data.mua_data);
-      });
+     // Fetch food desert data - try multiple URLs
+    const foodDesertUrls = [
+      "http://localhost:5000/api/food-desert", 
+      "http://127.0.0.1:5000/api/food-desert",
+      "http://localhost:3000/api/food-desert",  // fallback
+      "http://127.0.0.1:3000/api/food-desert"   // fallback
+    ];
+    
+    const fetchFoodDesertData = async () => {
+      try {
+        const { response } = await findWorkingUrl(foodDesertUrls);
+        const data = await response.json();
+        setFoodDesertData(data.food_desert_severity);
+      } catch (error) {
+        console.error("Error fetching food desert data:", error);
+      }
+    };
+    
+    fetchFoodDesertData();
+
+     // Fetch MUA data - try multiple URLs
+     const muaUrls = [
+       "http://localhost:5000/api/mua",
+       "http://127.0.0.1:5000/api/mua",
+       "http://localhost:3000/api/mua",  // fallback
+       "http://127.0.0.1:3000/api/mua"   // fallback
+     ];
+     
+     const fetchMuaData = async () => {
+       try {
+         const { response } = await findWorkingUrl(muaUrls);
+         const data = await response.json();
+         setMuaData(data.mua_data);
+       } catch (error) {
+         console.error("Error fetching MUA data:", error);
+       }
+     };
+     
+     fetchMuaData();
     
     return () => window.removeEventListener('resize', checkMobile);
+  }, []);
+
+  // Ensure page is scrolled to top when this component mounts (when navigating to the Map page)
+  useEffect(() => {
+    // Use both document and window methods to cover different browsers/environments
+    try {
+      window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+      document.documentElement.scrollTop = 0;
+      document.body.scrollTop = 0;
+    } catch (e) {
+      // fallback
+      window.scrollTo(0, 0);
+    }
   }, []);
 
   // Handle resize functionality
@@ -214,29 +270,26 @@ function MapPage() {
   }, [foodDesertData, muaData]);
 
   const fetchNews = async (state, county = null) => {
-    const urls = ["http://localhost:3000/api/county-news", "http://127.0.0.1:3000/api/county-news", "http://localhost:3000/api/county-news"];
+    const urls = [
+      "http://localhost:5000/api/county-news", 
+      "http://127.0.0.1:5000/api/county-news",
+      "http://localhost:3000/api/county-news",  // fallback
+      "http://127.0.0.1:3000/api/county-news"   // fallback
+    ];
     
-    for (const url of urls) {
-      try {
-        const response = await fetch(url, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ state, county }),
-        });
-        
-        if (response.ok) {
-          const data = await response.json();
-          setModalArticles(data.news);
-          setModalVisible(true);
-          return; // Success, exit the function
-        }
-      } catch (err) {
-        console.log(`Failed to fetch from ${url}, trying next...`);
-      }
+    try {
+      const { response } = await findWorkingUrl(urls, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ state, county }),
+      });
+      
+      const data = await response.json();
+      setModalArticles(data.news);
+      setModalVisible(true);
+    } catch (error) {
+      console.error("Error fetching news:", error);
     }
-    
-    // If we get here, both URLs failed
-    console.error("Error fetching news from both localhost and 127.0.0.1");
   };
 
   return (
@@ -261,6 +314,7 @@ function MapPage() {
           center={[37.8, -96]}
           zoom={4}
           style={{ height: "100%", width: "100%" }}
+          zoomControl={false}
         >
           <TileLayer
             url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
