@@ -103,3 +103,14 @@
     padding: 5px 10px;
   }
 }
+
+.navbar-logo-img {
+  height: 50px;
+  width: auto;
+  max-width: 200px;
+  transition: opacity 0.3s ease;
+}
+
+.navbar-logo:hover .navbar-logo-img {
+  opacity: 0.8;
+}
