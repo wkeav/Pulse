@@ -154,7 +154,8 @@ httpx
     "react-dom": "^18.2.0",
     "react-leaflet": "^4.2.1",
     "react-router-dom": "^7.9.3",
-    "react-markdown": "^10.1.0"
+    "react-markdown": "^10.1.0",
+    "recharts": "^2.12.7"
   },
   "devDependencies": {
     "concurrently": "^8.2.2"

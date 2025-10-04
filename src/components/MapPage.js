@@ -60,12 +60,26 @@ function MapPage() {
     checkMobile();
     window.addEventListener('resize', checkMobile);
 
-     // Fetch food desert data
-    fetch("http://localhost:5000/api/food-desert")
-      .then(async res => await res.json())  
-      .then(data => {
-        setFoodDesertData(data.food_desert_severity);
-      });
+     // Fetch food desert data - try both localhost and 127.0.0.1
+    const foodDesertUrls = ["http://localhost:5000/api/food-desert", "http://127.0.0.1:5000/api/food-desert"];
+    
+    const fetchFoodDesertData = async () => {
+      for (const url of foodDesertUrls) {
+        try {
+          const response = await fetch(url);
+          if (response.ok) {
+            const data = await response.json();
+            setFoodDesertData(data.food_desert_severity);
+            return; // Success, exit the function
+          }
+        } catch (err) {
+          console.log(`Failed to fetch food desert data from ${url}, trying next...`);
+        }
+      }
+      console.error("Error fetching food desert data from both localhost and 127.0.0.1");
+    };
+    
+    fetchFoodDesertData();
     
     return () => window.removeEventListener('resize', checkMobile);
   }, []);
@@ -150,7 +164,7 @@ function MapPage() {
   }, [foodDesertData]);
 
   const fetchNews = async (state, county = null) => {
-    const urls = ["http://localhost:5000/api/county-news", "http://127.0.0.1:5000/api/county-news", "http://localhost:3000/api/county-news"];
+    const urls = ["http://localhost:5000/api/county-news", "http://127.0.0.1:5000/api/county-news"];
     
     for (const url of urls) {
       try {
