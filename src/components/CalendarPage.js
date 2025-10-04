@@ -82,7 +82,7 @@ const Select = ({ children, value, onValueChange, ...props }) => {
   );
 };
 
-// Open/close the dropdown of employees 
+// Open/close the dropdown of buses 
 const SelectTrigger = ({ children, className = '', isOpen, ...props }) => {
   const styles = {
     padding: '0.5rem 1rem',
@@ -267,6 +267,17 @@ const Moon = ({ className = '', ...props }) => (
   </svg>
 );
 
+// Mock employee data with colors
+const employees = [
+  { id: 'all', name: 'All Employees', color: '' },
+  { id: 'marcus', name: 'Marcus Chen', color: 'bg-blue-500' },
+  { id: 'sophia', name: 'Sophia Rodriguez', color: 'bg-green-500' },
+  { id: 'david', name: 'David Thompson', color: 'bg-purple-500' },
+  { id: 'elena', name: 'Elena Petrov', color: 'bg-orange-500' },
+  { id: 'james', name: 'James Wilson', color: 'bg-red-500' },
+  { id: 'luna', name: 'Luna Martinez', color: 'bg-pink-500' },
+];
+
 // Mock bus data with colors
 const buses = [
   { id: 'all', name: 'All Buses', color: '' },
@@ -395,6 +406,47 @@ const mockEvents = [
     bus: 'Bus B',
     location: 'Central Plaza',
     screenings: '5'
+  },
+  // October 2025 Events
+  { 
+    id: 13,
+    date: '2025-10-03', 
+    employee: 'marcus', 
+    title: 'Family Reunion', 
+    time: '2:00 PM',
+    bus: 'Bus A',
+    location: 'Houston',
+    screenings: '8'
+  },
+  { 
+    id: 14,
+    date: '2025-10-15', 
+    employee: 'sophia', 
+    title: 'Church Health Fair', 
+    time: '9:30 AM',
+    bus: 'Bus B',
+    location: 'Arlington',
+    screenings: '12'
+  },
+  { 
+    id: 15,
+    date: '2025-10-22', 
+    employee: 'david', 
+    title: 'Community Festival', 
+    time: '4:30 PM',
+    bus: 'Bus A',
+    location: 'Sugar Land',
+    screenings: '15'
+  },
+  { 
+    id: 16,
+    date: '2025-10-28', 
+    employee: 'elena', 
+    title: 'Corporate Event', 
+    time: '11:45 AM',
+    bus: 'Bus B',
+    location: 'Dallas',
+    screenings: '20'
   },
 ];
 
