@@ -295,11 +295,27 @@ def food_desert():
     df['SeverityLevel'] = df['SeverityScore'].apply(severity_level)
     df['SeverityScore'] = df['SeverityScore'].replace([np.nan, np.inf, -np.inf], 0)
 
-    df[['CensusTract', 'SeverityScore', 'SeverityLevel']].to_csv("food_desert_severity.csv", index=False)
+    # df[['CensusTract', 'SeverityScore', 'SeverityLevel']].to_csv("food_desert_severity.csv", index=False)
 
-    result = df[df['SeverityLevel'] != "Low"][['CensusTract', 'SeverityScore', 'SeverityLevel']].to_dict(orient='records')
+    result = df[df['SeverityLevel'] != "Low"][['CensusTract', 'SeverityScore', 'SeverityLevel']].rename(columns={'CensusTract': 'GeoID'}).to_dict(orient='records')
     return jsonify(food_desert_severity=result)
 
+@app.get("/api/mua")
+def MUA():
+    url = "https://data.hrsa.gov/Muafind/find?state=TX&counties=&id="
+    response = requests.get(url)
+    data = response.json()
+    
+    filtered_data = []
+    for item in data:
+        geoid = item.get("Component_GEOID")
+        mua_score = item.get("MUA_SCORE")
+        filtered_data.append({
+            "GeoID": geoid,
+            "MUA_Score": mua_score # Ones that are 0 are specially designated
+        })
+    data = filtered_data
+    return jsonify(mua_data=data)
 
 if __name__ == "__main__":
     app.run(host="127.0.0.1", port=5000, debug=True)
