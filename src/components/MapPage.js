@@ -179,7 +179,7 @@ function MapPage() {
         <div
           style={{
             width: "4px",
-            height: "100%",
+            height: "90%",
             background: "#64748b",
             cursor: "col-resize",
             display: "flex",
@@ -213,10 +213,12 @@ function MapPage() {
         borderLeft: !isMobile ? "3px solid #64748b" : "none",
         background: "linear-gradient(135deg, #64748b 0%, #475569 100%)",
         padding: "20px",
+        paddingTop: "25px",
         display: "flex",
         flexDirection: "column",
         boxShadow: isMobile ? "0 -4px 12px rgba(100, 116, 139, 0.2)" : "-4px 0 12px rgba(100, 116, 139, 0.2)",
-        transition: isResizing ? "none" : "width 0.2s ease"
+        transition: isResizing ? "none" : "width 0.2s ease",
+        boxSizing: "border-box"
       }}>
         <div style={{ 
           display: "flex", 
@@ -236,7 +238,8 @@ function MapPage() {
             color: "#ffffff", 
             fontSize: isMobile ? "18px" : "20px",
             fontWeight: "600",
-            textShadow: "0 2px 4px rgba(0, 0, 0, 0.5)"
+            textShadow: "0 2px 4px rgba(0, 0, 0, 0.5)",
+            lineHeight: "1.2"
           }}>
             Ask me about the news
           </h3>
