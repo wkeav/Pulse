@@ -60,54 +60,166 @@ function MapPage() {
   };
 
   return (
-    <div style={{ height: "100vh", width: "100%" }}>
-      <MapContainer
-        center={[37.8, -96]}
-        zoom={4}
-        style={{ height: "100%", width: "100%" }}
-      >
-        <TileLayer
-          url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-          attribution="&copy; OpenStreetMap contributors"
-        />
+    <div style={{ height: "100vh", width: "100%", display: "flex", flexDirection: "column" }}>
+      {/* Map Section */}
+      <div style={{ flex: "1", minHeight: "60%" }}>
+        <MapContainer
+          center={[37.8, -96]}
+          zoom={4}
+          style={{ height: "100%", width: "100%" }}
+        >
+          <TileLayer
+            url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+            attribution="&copy; OpenStreetMap contributors"
+          />
 
-        {US_STATES.map((state, idx) => (
-          <Circle
-            key={idx}
-            center={[state.lat, state.lng]}
-            radius={50000}
-            color="blue"
-            fillColor="lightblue"
-            fillOpacity={0.5}
-            eventHandlers={{
-              click: () => {
-                setSelectedState(state.name);
-                fetchNews(state.name);
-              },
-            }}
-          >
-            <Tooltip>{state.name}</Tooltip>
-          </Circle>
-        ))}
-
-        {selectedState &&
-          STATE_COUNTIES[selectedState] &&
-          STATE_COUNTIES[selectedState].map((county, idx) => (
+          {US_STATES.map((state, idx) => (
             <Circle
               key={idx}
-              center={[county.lat, county.lng]}
-              radius={20000}
-              color="green"
-              fillColor="lightgreen"
+              center={[state.lat, state.lng]}
+              radius={50000}
+              color="blue"
+              fillColor="lightblue"
               fillOpacity={0.5}
               eventHandlers={{
-                click: () => fetchNews(selectedState, county.name),
+                click: () => {
+                  setSelectedState(state.name);
+                  fetchNews(state.name);
+                },
               }}
             >
-              <Tooltip>{county.name}</Tooltip>
+              <Tooltip>{state.name}</Tooltip>
             </Circle>
           ))}
-      </MapContainer>
+
+          {selectedState &&
+            STATE_COUNTIES[selectedState] &&
+            STATE_COUNTIES[selectedState].map((county, idx) => (
+              <Circle
+                key={idx}
+                center={[county.lat, county.lng]}
+                radius={20000}
+                color="green"
+                fillColor="lightgreen"
+                fillOpacity={0.5}
+                eventHandlers={{
+                  click: () => fetchNews(selectedState, county.name),
+                }}
+              >
+                <Tooltip>{county.name}</Tooltip>
+              </Circle>
+            ))}
+        </MapContainer>
+      </div>
+
+      {/* Chat Section */}
+      <div style={{ 
+        height: "40%", 
+        minHeight: "200px", 
+        borderTop: "3px solid #64748b",
+        background: "linear-gradient(135deg, #64748b 0%, #475569 100%)",
+        padding: "20px",
+        display: "flex",
+        flexDirection: "column",
+        boxShadow: "0 -4px 12px rgba(100, 116, 139, 0.2)"
+      }}>
+        <div style={{ 
+          display: "flex", 
+          alignItems: "center", 
+          marginBottom: "15px",
+          gap: "12px"
+        }}>
+          <div style={{
+            fontSize: "28px",
+            filter: "drop-shadow(0 0 3px rgba(0,0,0,0.8))"
+          }}>
+            🤍
+          </div>
+          <h3 style={{ 
+            margin: "0", 
+            color: "#ffffff", 
+            fontSize: "20px",
+            fontWeight: "600",
+            textShadow: "0 2px 4px rgba(0, 0, 0, 0.5)"
+          }}>
+            Ask Me About Health Policy and News
+          </h3>
+        </div>
+        
+        <div style={{ 
+          flex: "1", 
+          border: "2px solid #94a3b8", 
+          borderRadius: "16px",
+          backgroundColor: "white",
+          padding: "20px",
+          marginBottom: "15px",
+          overflowY: "auto",
+          boxShadow: "inset 0 2px 8px rgba(100, 116, 139, 0.15)",
+          background: "linear-gradient(145deg, #ffffff 0%, #f8fafc 100%)"
+        }}>
+          {/* Chat messages will go here */}
+          <div style={{ 
+            display: "flex", 
+            alignItems: "center", 
+            justifyContent: "center",
+            height: "100%",
+            color: "#64748b",
+            fontStyle: "italic",
+            fontSize: "16px"
+          }}>
+            <span>💭</span>
+          </div>
+        </div>
+        
+        <div style={{ display: "flex", gap: "12px", alignItems: "center" }}>
+          <input 
+            type="text" 
+            placeholder="Ask about health policies, news, or data..."
+            style={{
+              flex: "1",
+              padding: "12px 16px",
+              border: "2px solid #94a3b8",
+              borderRadius: "25px",
+              fontSize: "14px",
+              outline: "none",
+              backgroundColor: "white",
+              transition: "all 0.3s ease",
+              boxShadow: "0 2px 4px rgba(100, 116, 139, 0.15)"
+            }}
+            onFocus={(e) => {
+              e.target.style.borderColor = "#64748b";
+              e.target.style.boxShadow = "0 4px 12px rgba(100, 116, 139, 0.25)";
+            }}
+            onBlur={(e) => {
+              e.target.style.borderColor = "#94a3b8";
+              e.target.style.boxShadow = "0 2px 4px rgba(100, 116, 139, 0.15)";
+            }}
+          />
+          <button style={{
+            padding: "12px 20px",
+            background: "linear-gradient(135deg, #64748b 0%, #475569 100%)",
+            color: "white",
+            border: "none",
+            borderRadius: "25px",
+            cursor: "pointer",
+            fontSize: "14px",
+            fontWeight: "600",
+            transition: "all 0.3s ease",
+            boxShadow: "0 4px 12px rgba(100, 116, 139, 0.3)",
+            minWidth: "80px"
+          }}
+          onMouseEnter={(e) => {
+            e.target.style.transform = "translateY(-2px)";
+            e.target.style.boxShadow = "0 6px 16px rgba(100, 116, 139, 0.4)";
+          }}
+          onMouseLeave={(e) => {
+            e.target.style.transform = "translateY(0)";
+            e.target.style.boxShadow = "0 4px 12px rgba(100, 116, 139, 0.3)";
+          }}>
+            💌 Send
+          </button>
+        </div>
+      </div>
 
       <NewsModal
         visible={modalVisible}
