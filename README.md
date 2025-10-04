@@ -1,33 +1,98 @@
-# React-Flask App
+# Scheduling Health Policy Research Tool for Black Heart Association
 
-A full-stack web application with React frontend and Flask backend.
+A comprehensive full-stack web application that combines scheduling, interactive mapping, health news aggregation, and AI-powered chat assistance for health policy research and funding opportunities.
 
-## Project Structure
+## 🌟 Features
+
+- **Filtered Calendars**: See calendars for each bus and the combined BHA schedule. 
+- **Interactive Map**: Click on states and counties to view location-specific health news
+- **AI Chat Assistant**: Ask questions about health policy, research, and funding opportunities
+- **News Integration**: Real-time health news from NewsAPI with location-based filtering
+- **Responsive Design**: Works seamlessly on desktop and mobile devices
+
+## 🏗️ Project Structure
 
 ```
 Team-34/
-├── react-flask/          # Flask backend
-│   └── app.py           # Flask application
-├── src/                 # React frontend
-│   ├── App.js           # Main React component
-│   ├── App.css          # App styles
-│   ├── index.js         # React entry point
-│   └── index.css        # Global styles
-├── public/              # Static files
-│   └── index.html       # HTML template
-├── package.json         # Node.js dependencies
-├── requirements.txt     # Python dependencies
-└── README.md           # This file
+├── react-flask/                    # Flask backend
+│   ├── app.py                     # Main Flask application
+│   ├── embeddings.py              # Text embedding utilities
+│   ├── ingest.py                  # Data ingestion functions
+│   ├── retrieval.py               # RAG retrieval system
+│   ├── store_faiss.py             # Vector store implementation
+│   └── .env                       # Environment variables (create this)
+├── src/                           # React frontend
+│   ├── components/
+│   │   ├── App.js                 # Main React component with routing
+│   │   ├── Navbar.js              # Navigation component
+│   │   ├── LandingPage.js         # Landing page
+│   │   ├── CalendarPage.js        # Calendar/events page
+│   │   ├── MapPage.js             # Interactive map with chat
+│   │   ├── MapPage.css            # Map page styles
+│   │   ├── NewsModal.js           # News articles modal
+│   │   ├── NewsModal.css          # News modal styles
+│   │   ├── ChatComponent.js       # AI chat component
+│   │   ├── Navbar.css             # Navigation styles
+│   │   └── LandingPage.css        # Landing page styles
+│   ├── App.css                    # Main app styles
+│   ├── index.js                   # React entry point
+│   └── index.css                  # Global styles
+├── public/                        # Static files
+│   └── index.html                 # HTML template
+├── package.json                   # Node.js dependencies
+├── requirements.txt               # Python dependencies
+├── venv/                          # Python virtual environment
+└── README.md                     # This file
 ```
 
-## Setup Instructions
+## 🚀 Quick Start
 
 ### Prerequisites
-- Node.js (v14 or higher)
-- Python 3.7+
-- pip
+- **Node.js** (v14 or higher)
+- **Python 3.7+** (Python 3.13 recommended)
+- **pip** (Python package installer)
+- **Git** (for cloning the repository)
 
-### Backend Setup (Flask)
+### 1. Clone and Setup
+
+```bash
+git clone <repository-url>
+cd Team-34
+```
+
+### 2. API Keys Setup
+
+Before running the application, you need to obtain API keys:
+
+#### NewsAPI Key
+1. Go to [NewsAPI.org](https://newsapi.org/)
+2. Sign up for a free account
+3. Get your API key from the dashboard
+
+#### Fireworks AI Key
+1. Go to [Fireworks.ai](https://fireworks.ai/)
+2. Sign up for an account
+3. Navigate to the API keys section
+4. Generate a new API key
+
+#### Environment Configuration
+Create a `.env` file in the `react-flask/` directory:
+
+```bash
+cd react-flask
+touch .env
+```
+
+Add your API keys to the `.env` file:
+
+```env
+NEWSAPI_KEY=your_newsapi_key_here
+FIREWORKS_API_KEY=your_fireworks_api_key_here
+```
+
+**⚠️ Important**: Replace `your_newsapi_key_here` and `your_fireworks_api_key_here` with your actual API keys.
+
+### 3. Backend Setup (Flask)
 
 1. Create and activate a virtual environment:
 ```bash
@@ -46,9 +111,7 @@ cd react-flask
 python app.py
 ```
 
-The Flask server will run on `http://127.0.0.1:5000`
-
-### Frontend Setup (React)
+### 4. Frontend Setup (React)
 
 1. Install Node.js dependencies:
 ```bash
@@ -60,9 +123,7 @@ npm install
 npm start
 ```
 
-The React app will run on `http://localhost:3000`
-
-### Running Both Together
+### 5. Running Both Together
 
 You can run both the React frontend and Flask backend simultaneously:
 
@@ -70,12 +131,43 @@ You can run both the React frontend and Flask backend simultaneously:
 npm run dev
 ```
 
-This will start both servers concurrently.
+This will start both servers concurrently using the `concurrently` package.
 
-## API Endpoints
+## 📚 Dependencies
 
-### GET /api/hello
-Returns a simple hello message.
+### Python Dependencies (requirements.txt)
+```
+Flask==3.1.2
+flask-cors==6.0.1
+python-dotenv
+requests>=2.25.0
+httpx
+```
+
+### Node.js Dependencies (package.json)
+```json
+{
+  "dependencies": {
+    "axios": "^1.6.0",
+    "leaflet": "^1.9.4",
+    "react": "^18.3.1",
+    "react-dom": "^18.2.0",
+    "react-leaflet": "^4.2.1",
+    "react-router-dom": "^7.9.3",
+    "react-markdown": "^10.1.0"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  }
+}
+```
+
+## 🔌 API Endpoints
+
+### Health Check Endpoints
+
+#### GET /api/hello
+Returns a simple hello message for testing connectivity.
 
 **Response:**
 ```json
@@ -84,47 +176,79 @@ Returns a simple hello message.
 }
 ```
 
-### POST /api/echo
-Echoes back the data you send.
+### News Endpoints
+
+#### POST /api/county-news
+Fetches health-related news for a specific state and county.
 
 **Request Body:**
 ```json
 {
-  "message": "Your message here"
+  "state": "Texas",
+  "county": "Dallas"
 }
 ```
 
 **Response:**
 ```json
 {
-  "ok": true,
-  "you_sent": {
-    "message": "Your message here"
-  }
+  "state": "Texas",
+  "county": "Dallas",
+  "news": [
+    {
+      "title": "Article Title",
+      "url": "https://example.com/article",
+      "publishedAt": "2024-01-01T00:00:00Z",
+      "source": {
+        "name": "News Source"
+      }
+    }
+  ]
 }
 ```
 
-## Development
+### AI Chat Endpoints
 
-- The React app proxies API requests to the Flask backend
-- CORS is configured to allow requests from the React development server
-- Both servers support hot reloading during development
+#### POST /api/chat
+Streams AI responses for health policy and research questions.
 
-## Troubleshooting
+**Request Body:**
+```json
+{
+  "query": "What are the latest heart disease policy developments?"
+}
+```
 
-### Common Issues
+**Response:** Server-Sent Events (SSE) stream with AI-generated content.
 
-1. **CORS Errors**: Make sure both servers are running and the Flask server allows CORS from `http://localhost:3000`
+## 🎯 How to Use
 
-2. **Port Conflicts**: If port 5000 is in use, you can change it in `react-flask/app.py`
+### 1. Interactive Map
+- Click on **state circles** (blue) to view state-level health news
+- Click on **county circles** (green) to view county-specific health news
+- News articles will open in a modal with clickable links
 
-3. **Node Modules**: If you get module errors, try deleting `node_modules` and running `npm install` again
+### 2. AI Chat Assistant
+- Located on the right side of the map (desktop) or below the map (mobile)
+- Ask questions about:
+  - Health policy developments
+  - Medical research findings
+  - Funding opportunities
+  - Grant application processes
+- Responses stream in real-time with proper markdown formatting
 
-4. **Python Dependencies**: Make sure your virtual environment is activated and all dependencies are installed
+### 3. Navigation
+- Use the navigation bar to switch between pages:
+  - **Home**: Landing page with project overview
+  - **Calendar**: Events and scheduling (placeholder)
+  - **Map**: Interactive map with chat (main feature)
 
-### Testing the Connection
+## 🔧 Development
 
-1. Start the Flask backend: `cd react-flask && python app.py`
-2. Start the React frontend: `npm start`
-3. Open `http://localhost:3000` in your browser
-4. Click the "Test Hello" button to verify the connection
+### Project Architecture
+- **Frontend**: React with React Router for navigation
+- **Backend**: Flask with CORS enabled for cross-origin requests
+- **AI**: Fireworks AI for language model inference
+- **News**: NewsAPI for real-time health news
+- **Maps**: Leaflet.js for interactive mapping
+- **Styling**: CSS with responsive design and animations
