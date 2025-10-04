@@ -92,7 +92,7 @@ function MapPage() {
   }, [isResizing]);
 
   const fetchNews = (state, county = null) => {
-    fetch("http://localhost:5000/api/county-news", {
+    fetch("http://localhost:3000/api/county-news", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ state, county }),
