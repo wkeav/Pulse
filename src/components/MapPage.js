@@ -47,6 +47,7 @@ function MapPage() {
   const [isMobile, setIsMobile] = useState(false);
   const [mapWidth, setMapWidth] = useState(60); // percentage
   const [foodDesertData, setFoodDesertData] = useState(null);
+  const [muaData, setMuaData] = useState(null);
   const [tractData, setTractData] = useState([]);
   const [isResizing, setIsResizing] = useState(false);
   const containerRef = useRef(null);
@@ -65,6 +66,13 @@ function MapPage() {
       .then(async res => await res.json())  
       .then(data => {
         setFoodDesertData(data.food_desert_severity);
+      });
+
+    // Fetch MUA data
+    fetch("http://localhost:5000/api/mua")
+      .then(async res => await res.json())  
+      .then(data => {
+        setMuaData(data.mua_data);
       });
     
     return () => window.removeEventListener('resize', checkMobile);
@@ -99,35 +107,77 @@ function MapPage() {
       document.body.style.cursor = 'default';
     };
   }, [isResizing]);
-
   useEffect(() => {
-    if (foodDesertData && Array.isArray(foodDesertData)) {
+    if (foodDesertData && Array.isArray(foodDesertData) && muaData && Array.isArray(muaData)) {
       // Build a batch query for census tracts based on foodDesert GEOIDs
-      const geoids = foodDesertData.map(fd => fd.CensusTract).filter(Boolean);
+      const geoids = foodDesertData.map(fd => fd.GeoID).filter(Boolean);
+      muaData.forEach(mua => {
+        if (mua.GeoID.length === 11 && !geoids.includes(mua.GeoID)) {
+          geoids.push(mua.GeoID);
+        }
+      });
+
       const batchSize = 1000;
       const allTractFeatures = [];
       let batchesFetched = 0;
-      // Build a lookup for severity by CensusTract
+
+      // Build a lookup for severity by GeoID
       const severityLookup = {};
       foodDesertData.forEach(fd => {
-        severityLookup[fd.CensusTract] = fd.SeverityLevel;
+        severityLookup[fd.GeoID] = fd.SeverityLevel;
       });
+
+      // Prepare MUA lookup for both 5-digit (county) and 11-digit (tract) GEOIDs
+      const muaCountyLookup = {};
+      const muaTractLookup = {};
+      muaData.forEach(mua => {
+        if (mua.GeoID.length === 5) {
+          muaCountyLookup[mua.GeoID] = mua.MUA_Score;
+        } else if (mua.GeoID.length === 11) {
+          muaTractLookup[mua.GeoID] = mua.MUA_Score;
+        }
+      });
+
+      // Helper to get color based on MUA level
+      const muaColor = (score) => {
+        if (score < 40) return "#99ccff";
+        if (score < 50) return "#3399ff";
+        if (score < 60) return "#0066cc";
+        if (score >= 60) return "#2600fcff";
+        return "#cccccc";
+      };
+
+      // Helper to blend two colors (simple average)
+      const blendColors = (color1, color2) => {
+        const hexToRgb = hex => hex.match(/\w\w/g).map(x => parseInt(x, 16));
+        const rgbToHex = rgb => '#' + rgb.map(x => x.toString(16).padStart(2, '0')).join('');
+        const rgb1 = hexToRgb(color1.replace('#', ''));
+        const rgb2 = hexToRgb(color2.replace('#', ''));
+        const blended = rgb1.map((c, i) => Math.round((c + rgb2[i]) / 2));
+        return rgbToHex(blended);
+      };
 
       // Helper to get color based on severity
       const severityColor = (level) => {
         switch (level) {
-            case "Moderate": return "#ff9999"; // light red
-            case "Elevated": return "#ff4d4d"; // medium red
-            case "High": return "#ff1a1a"; // strong red
-            case "Very High": return "#b20000"; // dark red
-          default: return "#cccccc"; // default gray
+          case "Moderate": return "#ff9999";
+          case "Elevated": return "#ff4d4d";
+          case "High": return "#ff1a1a";
+          case "Very High": return "#b20000";
+          default: return "#cccccc";
         }
       };
 
-      // Override tractData rendering style based on severity
-      // This is used in the GeoJSON style prop below
+      // Store lookups and helpers on MapPage for use in GeoJSON style
       MapPage.severityColor = severityColor;
       MapPage.severityLookup = severityLookup;
+      MapPage.muaColor = muaColor;
+      MapPage.muaCountyLookup = muaCountyLookup;
+      MapPage.muaTractLookup = muaTractLookup;
+      MapPage.blendColors = blendColors;
+      MapPage.getTractFillColor = (feature) => feature.properties._fillColor;
+
+      // Fetch all tract features in batches
       for (let i = 0; i < geoids.length; i += batchSize) {
         const batchGeoids = geoids.slice(i, i + batchSize);
         const whereClause = `GEOID IN ('${batchGeoids.join("','")}')`;
@@ -136,18 +186,39 @@ function MapPage() {
         fetch(url)
           .then(res => res.json())
           .then(data => {
-        if (data.features) {
-          allTractFeatures.push(...data.features);
-        }
-        batchesFetched++;
-        if (batchesFetched === Math.ceil(geoids.length / batchSize)) {
-          setTractData(allTractFeatures);
-        }
+            if (data.features) {
+              allTractFeatures.push(...data.features);
+            }
+            batchesFetched++;
+            // After all batches fetched, do color lookup and set tractData
+            if (batchesFetched === Math.ceil(geoids.length / batchSize)) {
+              // Assign fillColor after all features are fetched
+              allTractFeatures.forEach(feature => {
+                const geoid = feature.properties.GEOID;
+                const tractSeverity = severityLookup[geoid];
+                let tractMUA = muaTractLookup[geoid];
+                if (!tractMUA) {
+                  const countyGEOID = geoid.slice(0, 5);
+                  tractMUA = muaCountyLookup[countyGEOID];
+                }
+  
+                let fillColor = "#cccccc";
+                if (tractSeverity && tractMUA) {
+                  fillColor = blendColors(severityColor(tractSeverity), muaColor(tractMUA));
+                } else if (tractSeverity) {
+                  fillColor = severityColor(tractSeverity);
+                } else if (tractMUA) {
+                  fillColor = muaColor(tractMUA);
+                }
+                feature.properties._fillColor = fillColor;
+              });
+              setTractData(allTractFeatures);
+            }
           })
           .catch(err => console.error("Error fetching census tract data:", err));
       }
     }
-  }, [foodDesertData]);
+  }, [foodDesertData, muaData]);
 
   const fetchNews = async (state, county = null) => {
     const urls = ["http://localhost:3000/api/county-news", "http://127.0.0.1:3000/api/county-news", "http://localhost:3000/api/county-news"];
@@ -228,15 +299,25 @@ function MapPage() {
                   data={feature}
                   style={() => {
                   const geoid = feature.properties.GEOID;
-                  const severity = MapPage.severityLookup?.[geoid];
+                  const severity = MapPage.getTractFillColor?.[geoid];
                   return {
                     color: "#333",
                     weight: 1,
-                    fillColor: MapPage.severityColor?.(severity),
+                    fillColor: MapPage.getTractFillColor(feature),
                     fillOpacity: 0.5,
                   };
                   }}
-                />
+                >
+                  <Tooltip>
+                    Tract {feature.properties.GEOID}
+                    <br />
+                    Food Desert Severity: {MapPage.severityLookup?.[feature.properties.GEOID] || "N/A"}
+                    <br />
+                    MUA Score: {
+                      MapPage.muaTractLookup?.[feature.properties.GEOID]  || MapPage.muaCountyLookup?.[feature.properties.GEOID.slice(0, 5)] || "N/A"
+                    }
+                  </Tooltip>
+                </GeoJSON>
           ))}
 
           {selectedState &&
