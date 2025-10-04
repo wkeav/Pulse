@@ -60,6 +60,14 @@ function MapPage() {
     checkMobile();
     window.addEventListener('resize', checkMobile);
 
+
+     // Fetch food desert data
+    fetch("http://127.0.0.1:5000/api/food-desert")
+      .then(async res => await res.json())  
+      .then(data => {
+        setFoodDesertData(data.food_desert_severity);
+      });
+
      // Fetch food desert data - try both localhost and 127.0.0.1
     const foodDesertUrls = ["http://localhost:5000/api/food-desert", "http://127.0.0.1:5000/api/food-desert", "http://localhost:3000/api/food-desert"];
     
