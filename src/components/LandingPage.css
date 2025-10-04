@@ -6,6 +6,35 @@
   flex-direction: column;
   justify-content: center;
   align-items: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.landing-page::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background-image: url('./assets/BHA+Screenings.webp.png');
+  background-size: 45%;
+  background-position: center;
+  background-repeat: no-repeat;
+  transform: rotate(90deg);
+  transform-origin: center;
+  z-index: 0;
+}
+
+.landing-page::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(255, 255, 255, 0.5);
+  z-index: 1;
 }
 
 .content-section {
@@ -15,17 +44,21 @@
   display: flex;
   justify-content: center;
   align-items: center;
+  position: relative;
+  z-index: 2;
 }
 
 .mission-card {
-  background: #000000;
+  background: rgba(0, 0, 0, 0.9);
   color: #ffffff;
   border-radius: 20px;
   padding: 60px 40px;
   text-align: center;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
   width: 100%;
   max-width: 600px;
+  position: relative;
+  z-index: 3;
 }
 
 .mission-card h2 {
