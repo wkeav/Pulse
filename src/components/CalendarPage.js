@@ -48,7 +48,7 @@ const Button = ({ children, onClick, variant = 'default', size = 'default', clas
   );
 };
 
-// Working dropdown/select menu 
+// Dropdown/select menu 
 const Select = ({ children, value, onValueChange, ...props }) => {
   const [isOpen, setIsOpen] = useState(false);
 
@@ -82,6 +82,7 @@ const Select = ({ children, value, onValueChange, ...props }) => {
   );
 };
 
+// Open/close the dropdown of employees 
 const SelectTrigger = ({ children, className = '', isOpen, ...props }) => {
   const styles = {
     padding: '0.5rem 1rem',
@@ -277,8 +278,6 @@ const employees = [
   { id: 'luna', name: 'Luna Martinez', color: 'bg-pink-500' },
 ];
 
-// Mock events/appointments
-// Mock events/appointments for Black Heart Association
 const mockEvents = [
   { 
     id: 1,
@@ -562,6 +561,44 @@ export default function Calendar() {
       location: selectedEvent?.location || ''
     });
 
+    // Drag functionality
+    const [isDragging, setIsDragging] = useState(false);
+    const [dragOffset, setDragOffset] = useState({ x: 0, y: 0 });
+    const [modalPosition, setModalPosition] = useState({ x: 0, y: 0 });
+
+    const handleMouseDown = (e) => {
+      setIsDragging(true);
+      const rect = e.currentTarget.getBoundingClientRect();
+      setDragOffset({
+        x: e.clientX - rect.left,
+        y: e.clientY - rect.top
+      });
+    };
+
+    const handleMouseMove = (e) => {
+      if (isDragging) {
+        setModalPosition({
+          x: e.clientX - dragOffset.x,
+          y: e.clientY - dragOffset.y
+        });
+      }
+    };
+
+    const handleMouseUp = () => {
+      setIsDragging(false);
+    };
+
+    React.useEffect(() => {
+      if (isDragging) {
+        document.addEventListener('mousemove', handleMouseMove);
+        document.addEventListener('mouseup', handleMouseUp);
+        return () => {
+          document.removeEventListener('mousemove', handleMouseMove);
+          document.removeEventListener('mouseup', handleMouseUp);
+        };
+      }
+    }, [isDragging, dragOffset]);
+
     const handleInputChange = (field, value) => {
       setFormData(prev => ({ ...prev, [field]: value }));
     };
@@ -575,6 +612,7 @@ export default function Calendar() {
 
     if (!showEventModal) return null;
 
+// HTML FORMAT 
     return (
       <div style={{
         position: 'fixed',
@@ -582,8 +620,7 @@ export default function Calendar() {
         left: 0,
         right: 0,
         bottom: 0,
-        backgroundColor: '#000000',
-        opacity: 0.9,
+        backgroundColor: 'transparent',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -597,14 +634,23 @@ export default function Calendar() {
           width: '90%',
           maxWidth: '500px',
           boxShadow: '0 25px 50px rgba(0, 0, 0, 0.6)',
-          position: 'relative'
+          position: 'absolute',
+          left: modalPosition.x || '50%',
+          top: modalPosition.y || '50%',
+          transform: modalPosition.x ? 'none' : 'translate(-50%, -50%)',
+          cursor: isDragging ? 'grabbing' : 'default'
         }}>
-          <div style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            marginBottom: '1.5rem'
-          }}>
+          <div 
+            style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              marginBottom: '1.5rem',
+              cursor: 'grab',
+              userSelect: 'none'
+            }}
+            onMouseDown={handleMouseDown}
+          >
             <h3 style={{
               fontSize: '1.25rem',
               fontWeight: 'var(--font-weight-medium)',
