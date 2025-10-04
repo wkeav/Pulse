@@ -261,7 +261,7 @@ def county_news():
     
 @app.get("/api/food-desert")
 def food_desert():
-    df = pd.read_csv("FoodAccessResearchAtlasData2019.csv")
+    df = pd.read_csv("react-flask/FoodAccessResearchAtlasData2019.csv")
     def access_points(row):
         points = 0
         if row['LILATracts_halfAnd10'] == 1:
