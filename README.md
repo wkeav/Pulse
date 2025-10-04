@@ -261,6 +261,8 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 - **Astra** - [wkeav](https://github.com/wkeav)
 - **Andre** - [drewoodward](https://github.com/drewoodward)
 - **Abigail** - [abigailzheng](https://github.com/abigailzheng)
+- **Mary** - [panda41983](https://github.com/panda41983)
+- **Shannon** - [shannon-jliu](https://github.com/shannon-jliu)
   
 
 ---
