@@ -48,21 +48,47 @@ const Button = ({ children, onClick, variant = 'default', size = 'default', clas
   );
 };
 
+// Working dropdown/select menu 
 const Select = ({ children, value, onValueChange, ...props }) => {
+  const [isOpen, setIsOpen] = useState(false);
+
+  const handleToggle = () => {
+    setIsOpen(!isOpen);
+  };
+
+  const handleClose = () => {
+    setIsOpen(false);
+  };
+
   return (
     <div style={{ position: 'relative', display: 'inline-block' }}>
-      {children}
+      {React.Children.map(children, child => {
+        if (child.type === SelectTrigger) {
+          return React.cloneElement(child, { 
+            onClick: handleToggle,
+            isOpen 
+          });
+        }
+        if (child.type === SelectContent) {
+          return isOpen ? React.cloneElement(child, { 
+            onClose: handleClose,
+            onValueChange,
+            value 
+          }) : null;
+        }
+        return child;
+      })}
     </div>
   );
 };
 
-const SelectTrigger = ({ children, className = '', ...props }) => {
+const SelectTrigger = ({ children, className = '', isOpen, ...props }) => {
   const styles = {
     padding: '0.5rem 1rem',
     borderRadius: 'var(--radius)',
     border: '1px solid var(--border)',
-                  backgroundColor: '#ffffff',
-                  color: '#1f2937',
+    backgroundColor: '#ffffff',
+    color: '#1f2937',
     fontSize: 'var(--font-size)',
     cursor: 'pointer',
     display: 'flex',
@@ -74,48 +100,91 @@ const SelectTrigger = ({ children, className = '', ...props }) => {
   return (
     <div style={styles} className={className} {...props}>
       {children}
+      <span style={{ 
+        transform: isOpen ? 'rotate(180deg)' : 'rotate(0deg)',
+        transition: 'transform 0.2s ease'
+      }}>
+        ▼
+      </span>
     </div>
   );
 };
 
-const SelectValue = ({ placeholder, ...props }) => {
-  return <span {...props}>{placeholder}</span>;
+const SelectValue = ({ placeholder, value, employees, ...props }) => {
+  const selectedEmployee = employees?.find(emp => emp.id === value);
+  return (
+    <span {...props}>
+      {selectedEmployee ? selectedEmployee.name : placeholder}
+    </span>
+  );
 };
 
-const SelectContent = ({ children, ...props }) => {
+const SelectContent = ({ children, onClose, onValueChange, value, ...props }) => {
   const styles = {
     position: 'absolute',
     top: '100%',
     left: 0,
     right: 0,
-    backgroundColor: 'var(--popover)',
+    backgroundColor: '#ffffff',
     border: '1px solid var(--border)',
     borderRadius: 'var(--radius)',
     boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)',
     zIndex: 50,
-    marginTop: '0.25rem'
+    marginTop: '0.25rem',
+    maxHeight: '200px',
+    overflowY: 'auto'
   };
 
   return (
     <div style={styles} {...props}>
-      {children}
+      {React.Children.map(children, child => {
+        if (child.type === SelectItem) {
+          return React.cloneElement(child, { 
+            onSelect: onValueChange,
+            isSelected: child.props.value === value,
+            onClose 
+          });
+        }
+        return child;
+      })}
     </div>
   );
 };
 
-const SelectItem = ({ children, value, ...props }) => {
+const SelectItem = ({ children, value, onSelect, isSelected, onClose, ...props }) => {
   const styles = {
     padding: '0.5rem 1rem',
     cursor: 'pointer',
     fontSize: 'var(--font-size)',
-    color: 'var(--foreground)',
+    color: '#1f2937',
     display: 'flex',
     alignItems: 'center',
-    gap: '0.5rem'
+    gap: '0.5rem',
+    backgroundColor: isSelected ? '#f3f4f6' : 'transparent',
+    transition: 'background-color 0.2s ease'
+  };
+
+  const handleClick = () => {
+    onSelect(value);
+    onClose();
   };
 
   return (
-    <div style={styles} {...props}>
+    <div 
+      style={styles} 
+      onClick={handleClick}
+      onMouseEnter={(e) => {
+        if (!isSelected) {
+          e.target.style.backgroundColor = '#f9fafb';
+        }
+      }}
+      onMouseLeave={(e) => {
+        if (!isSelected) {
+          e.target.style.backgroundColor = 'transparent';
+        }
+      }}
+      {...props}
+    >
       {children}
     </div>
   );
@@ -320,6 +389,8 @@ const mockEvents = [
     location: 'Central Plaza'
   },
 ];
+
+// Main function of calendar 
 
 export default function Calendar() {
   const [currentDate, setCurrentDate] = useState(new Date(2025, 0, 1)); // January 2025
@@ -742,7 +813,7 @@ export default function Calendar() {
             <Users style={{ color: 'var(--muted-foreground)' }} />
             <Select value={selectedEmployee} onValueChange={setSelectedEmployee}>
               <SelectTrigger style={{ width: '16rem' }}>
-                <SelectValue placeholder="Select employee" />
+                <SelectValue placeholder="Select employee" value={selectedEmployee} employees={employees} />
               </SelectTrigger>
               <SelectContent>
                 {employees.map((employee) => (
