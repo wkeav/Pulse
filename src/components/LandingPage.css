@@ -144,9 +144,12 @@
   text-align: center;
   margin-bottom: 60px;
   padding: 60px 20px 40px 20px;
-  background: #A3E2FC;
+  background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 50%, #ffffff 100%);
   border-radius: 0 0 20px 20px;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+  box-shadow: 
+    0 4px 20px rgba(0, 0, 0, 0.1),
+    0 0 30px rgba(255, 255, 255, 0.8),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
   position: relative;
   z-index: 10;
   width: 100%;
@@ -154,7 +157,7 @@
 
 .main-title {
   font-size: 4rem;
-  font-weight: 300;
+  font-weight: 700;
   color: #000000;
   margin: 0 0 20px 0;
   letter-spacing: 0.1em;
@@ -163,6 +166,7 @@
   display: block;
   line-height: 1.1;
   animation: pulse 2s ease-in-out infinite;
+  text-transform: uppercase;
 }
 
 @keyframes pulse {
